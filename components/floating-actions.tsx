@@ -14,25 +14,25 @@ const actions = [
     id: "improve",
     icon: Lightbulb,
     label: "Improve",
-    color: "bg-orange-500 hover:bg-orange-600"
+    color: "bg-slate-600 hover:bg-slate-700"
   },
   {
     id: "align",
     icon: GitBranch,
     label: "Align",
-    color: "bg-blue-500 hover:bg-blue-600"
+    color: "bg-slate-600 hover:bg-slate-700"
   },
   {
     id: "fetch-similar",
     icon: Search,
     label: "Fetch Similar",
-    color: "bg-purple-500 hover:bg-purple-600"
+    color: "bg-slate-600 hover:bg-slate-700"
   },
   {
     id: "ask-wiki",
     icon: MessageSquare,
     label: "Ask Wiki",
-    color: "bg-green-500 hover:bg-green-600"
+    color: "bg-slate-600 hover:bg-slate-700"
   },
 ]
 
@@ -74,7 +74,7 @@ export function FloatingActions({ onActionClick, disabled }: FloatingActionsProp
         disabled={disabled}
         className={cn(
           "flex items-center justify-center w-14 h-14 rounded-full text-white font-bold shadow-lg transition-all hover:shadow-xl",
-          isOpen ? "bg-red-500 hover:bg-red-600" : "bg-primary hover:bg-primary/90",
+          isOpen ? "bg-slate-600 hover:bg-slate-700" : "bg-blue-500 hover:bg-blue-600",
           disabled && "opacity-50 cursor-not-allowed"
         )}
         title="Quick Actions"

@@ -122,7 +122,7 @@ export function ChatInput({ onSend, onActionClick, placeholder = "Ask or search 
             onClick={handleSubmit}
             disabled={!value.trim() || disabled}
             size="icon"
-            className="h-9 w-9 rounded-full shrink-0"
+            className="h-9 w-9 rounded-full shrink-0 "
           >
             <Send className="h-4 w-4" />
             <span className="sr-only">Send message</span>

@@ -32,7 +32,7 @@ export function ResponseTypesDemo() {
           {/* 1. IMPROVE (Output) */}
           <div className="space-y-2">
             <div className="flex items-center gap-2 mb-4">
-              <div className="w-3 h-3 rounded-full bg-orange-500"></div>
+              <div className="w-3 h-3 rounded-full bg-blue-500"></div>
               <h2 className="text-lg font-semibold text-foreground">
                 1. IMPROVE (Output)
               </h2>
@@ -130,7 +130,7 @@ export function ResponseTypesDemo() {
           <h3 className="font-semibold text-foreground mb-4">Quick Reference</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
             <div>
-              <p className="font-medium text-orange-500 mb-1">IMPROVE</p>
+              <p className="font-medium text-blue-500 mb-1">IMPROVE</p>
               <p className="text-muted-foreground">Revised content with corrections</p>
             </div>
             <div>

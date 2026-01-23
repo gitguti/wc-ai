@@ -100,9 +100,9 @@ function AlignRequirementsMessage({
 
   return (
     <div className="py-4">
-      <div className="bg-muted/40 border border-border/60 rounded-2xl p-6 shadow-md">
+      <div className="bg-muted/40 border border-teal-500/30 rounded-2xl p-6 shadow-md">
         {/* Header label */}
-        <p className="text-[11px] font-bold text-blue-500 uppercase tracking-[0.1em] mb-4 select-none">
+        <p className="text-[11px] font-bold text-teal-600 uppercase tracking-[0.1em] mb-4 select-none">
           Aligned Requirements
         </p>
 
@@ -117,10 +117,10 @@ function AlignRequirementsMessage({
         {sortedRequirements.length > 0 && (
           <div className="space-y-4">
             {sortedRequirements.map((req, index) => (
-              <div key={index} className="border-l-2 border-blue-500/40 pl-5 py-2">
+              <div key={index} className="border-l-2 border-teal-500/40 pl-5 py-2">
                 <div className="flex items-start gap-3 mb-2">
-                  <div className="w-6 h-6 rounded-full bg-blue-500/20 flex items-center justify-center flex-shrink-0">
-                    <span className="text-xs font-bold text-blue-500">{index + 1}</span>
+                  <div className="w-6 h-6 rounded-full bg-teal-500/20 flex items-center justify-center flex-shrink-0">
+                    <span className="text-xs font-bold text-teal-600">{index + 1}</span>
                   </div>
                   <div className="flex-1">
                     <h4 className="font-medium text-[14px] text-foreground">{req.title}</h4>
@@ -150,7 +150,7 @@ function AlignRequirementsMessage({
                   href={source.url || "#"}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[12px] text-muted-foreground hover:text-foreground bg-background/50 border border-border/60 rounded-md hover:border-blue-500/40 hover:shadow-sm transition-all duration-200"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[12px] text-muted-foreground hover:text-foreground bg-background/50 border border-border/60 rounded-md hover:border-teal-500/40 hover:shadow-sm transition-all duration-200"
                 >
                   <ExternalLink className="w-3 h-3" />
                   <span className="font-medium">{source.title}</span>
@@ -378,8 +378,8 @@ function OutputMessage({
     <div className="py-4">
       {/* Output Card - prominent with elevated styling */}
       <div className="bg-muted/40 border border-border/60 rounded-2xl p-6 shadow-md">
-        {/* Header label with better hierarchy - orange title */}
-        <p className="text-[11px] font-bold text-orange-500 uppercase tracking-[0.1em] mb-4 select-none">
+        {/* Header label with better hierarchy - blue title */}
+        <p className="text-[11px] font-bold text-blue-500 uppercase tracking-[0.1em] mb-4 select-none">
           {title}
         </p>
 
@@ -416,7 +416,7 @@ function OutputMessage({
                       href={source.url || "#"}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[12px] text-muted-foreground hover:text-foreground bg-background/50 border border-border/60 rounded-md hover:border-orange-500/40 hover:shadow-sm transition-all duration-200"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[12px] text-muted-foreground hover:text-foreground bg-background/50 border border-border/60 rounded-md hover:border-blue-500/40 hover:shadow-sm transition-all duration-200"
                     >
                       <ExternalLink className="w-3 h-3" />
                       <span className="font-medium">{source.title}</span>
@@ -440,7 +440,7 @@ function OutputMessage({
                   </h4>
                   <div className="space-y-3">
                     {corrections.map((correction, index) => (
-                      <div key={index} className="text-[14px] border-l-2 border-orange-500/40 pl-4 py-1.5">
+                      <div key={index} className="text-[14px] border-l-2 border-blue-500/40 pl-4 py-1.5">
                         <div className="flex flex-wrap items-center gap-2.5 mb-1">
                           <span className="line-through text-muted-foreground/70">{correction.original}</span>
                           <span className="text-muted-foreground/40 font-light">→</span>

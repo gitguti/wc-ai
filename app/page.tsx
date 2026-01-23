@@ -555,7 +555,7 @@ export default function HomePage() {
                   setShowLanding(false)
                   setShowConnectionModal(true)
                 }}
-                className="inline-flex items-center gap-2 px-6 py-3 bg-orange-500 text-white font-semibold rounded-lg hover:bg-orange-600 transition-colors shadow-md hover:shadow-lg"
+                className="inline-flex items-center gap-2 px-6 py-3 bg-primary text-white font-semibold rounded-lg hover:bg-primary transition-colors shadow-md hover:shadow-lg"
               >
                 Fetch existing
               </button>
@@ -567,7 +567,7 @@ export default function HomePage() {
                   setShowLanding(false)
                   setShowConnectionModal(true)
                 }}
-                className="inline-flex items-center gap-2 px-6 py-3 border-2 border-border text-foreground font-semibold rounded-lg hover:border-orange-500 transition-colors"
+                className="inline-flex items-center gap-2 px-6 py-3 border-2 border-border text-foreground font-semibold rounded-lg hover:border-primary transition-colors"
               >
                 Create from Scratch
               </button>
@@ -648,7 +648,7 @@ export default function HomePage() {
                   {hasTextLoaded && (
                     <button
                       onClick={handleNewSession}
-                      className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-accent rounded-lg transition-colors"
+                      className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-muted-foreground hover:text-foreground bg-card hover:bg-opacity/80 rounded-lg transition-colors"
                     >
                       <RefreshCw className="w-4 h-4" />
                       New Session

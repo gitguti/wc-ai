@@ -61,7 +61,7 @@ export function ConnectionModal({ mode, onConnect, onCreateNew, onClose }: Conne
                   value={hash}
                   onChange={(e) => setHash(e.target.value)}
                   placeholder="#ABC123"
-                  className="w-full px-4 py-3 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500/50"
+                  className="w-full px-4 py-3 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/50"
                 />
               </div>
 
@@ -72,7 +72,7 @@ export function ConnectionModal({ mode, onConnect, onCreateNew, onClose }: Conne
                 <select
                   value={hierarchyContext}
                   onChange={(e) => setHierarchyContext(e.target.value)}
-                  className="w-full px-4 py-3 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500/50"
+                  className="w-full px-4 py-3 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/50"
                 >
                   <option value="">None selected</option>
                   <option value="product-a/module-b">Product A &gt; Module B</option>
@@ -85,7 +85,7 @@ export function ConnectionModal({ mode, onConnect, onCreateNew, onClose }: Conne
             <button
               onClick={handleConnect}
               disabled={!hash.trim()}
-              className="w-full px-6 py-3 bg-orange-500 text-white font-medium rounded-lg hover:bg-orange-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="w-full px-6 py-3 bg-primary text-white font-medium rounded-lg hover:bg-primary disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               Connect
             </button>
@@ -109,7 +109,7 @@ export function ConnectionModal({ mode, onConnect, onCreateNew, onClose }: Conne
                 <select
                   value={textType}
                   onChange={(e) => setTextType(e.target.value)}
-                  className="w-full px-4 py-3 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500/50"
+                  className="w-full px-4 py-3 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/50"
                 >
                   <option value="requirement">Requirement</option>
                   <option value="description">Description</option>
@@ -127,7 +127,7 @@ export function ConnectionModal({ mode, onConnect, onCreateNew, onClose }: Conne
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="e.g., System Scalability Requirements"
-                  className="w-full px-4 py-3 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500/50"
+                  className="w-full px-4 py-3 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/50"
                 />
               </div>
 
@@ -140,7 +140,7 @@ export function ConnectionModal({ mode, onConnect, onCreateNew, onClose }: Conne
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Paste or write your technical content here..."
                   rows={8}
-                  className="w-full px-4 py-3 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500/50 resize-none"
+                  className="w-full px-4 py-3 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/50 resize-none"
                 />
               </div>
 
@@ -153,7 +153,7 @@ export function ConnectionModal({ mode, onConnect, onCreateNew, onClose }: Conne
                   value={hierarchyHandler}
                   onChange={(e) => setHierarchyHandler(e.target.value)}
                   placeholder="e.g., product-a/module-b"
-                  className="w-full px-4 py-3 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500/50"
+                  className="w-full px-4 py-3 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/50"
                 />
                 <p className="text-xs text-muted-foreground mt-1.5">
                   Optionally specify where this text belongs in your Product Structure
@@ -164,7 +164,7 @@ export function ConnectionModal({ mode, onConnect, onCreateNew, onClose }: Conne
             <button
               onClick={handleCreate}
               disabled={!title.trim() || !description.trim()}
-              className="w-full px-6 py-3 bg-orange-500 text-white font-medium rounded-lg hover:bg-orange-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="w-full px-6 py-3 bg-blue-500 text-white font-medium rounded-lg hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               Create & Continue
             </button>

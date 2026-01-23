@@ -147,7 +147,7 @@ export function ArtifactSidebar({
                       value={versionSearch}
                       onChange={(e) => setVersionSearch(e.target.value)}
                       placeholder="Search versions..."
-                      className="w-full pl-10 pr-3 py-2 bg-muted border-none rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/50"
+                      className="w-full pl-10 pr-3 py-2 bg-muted border-none rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/50"
                     />
                   </div>
                 </div>
@@ -201,7 +201,7 @@ export function ArtifactSidebar({
           onClick={() => setActiveTab("preview")}
           className={`flex-1 px-4 py-3 text-sm font-medium transition-colors ${
             activeTab === "preview"
-              ? "text-orange-500 border-b-2 border-orange-500"
+              ? "text-blue-500 border-b-2 border-blue-500"
               : "text-muted-foreground hover:text-foreground"
           }`}
         >
@@ -211,7 +211,7 @@ export function ArtifactSidebar({
           onClick={() => setActiveTab("metadata")}
           className={`flex-1 px-4 py-3 text-sm font-medium transition-colors ${
             activeTab === "metadata"
-              ? "text-orange-500 border-b-2 border-orange-500"
+              ? "text-blue-500 border-b-2 border-blue-500"
               : "text-muted-foreground hover:text-foreground"
           }`}
         >
@@ -221,7 +221,7 @@ export function ArtifactSidebar({
           onClick={() => setActiveTab("hierarchy")}
           className={`flex-1 px-4 py-3 text-sm font-medium transition-colors ${
             activeTab === "hierarchy"
-              ? "text-orange-500 border-b-2 border-orange-500"
+              ? "text-blue-500 border-b-2 border-blue-500"
               : "text-muted-foreground hover:text-foreground"
           }`}
         >
@@ -237,7 +237,7 @@ export function ArtifactSidebar({
               <textarea
                 value={editedContent}
                 onChange={(e) => setEditedContent(e.target.value)}
-                className="w-full h-full min-h-[300px] p-4 bg-muted border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500/50 resize-none text-sm leading-relaxed"
+                className="w-full h-full min-h-[300px] p-4 bg-muted border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/50 resize-none text-sm leading-relaxed"
               />
             ) : (
               <div className="prose prose-sm max-w-none">
@@ -335,7 +335,7 @@ export function ArtifactSidebar({
         <div className="shrink-0 border-t border-border p-4">
           <button
             onClick={isEditing ? handleSave : () => setIsEditing(true)}
-            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 text-orange-500 border-orange-500 border rounded-lg hover:bg-orange-600 transition-colors text-sm font-medium"
+            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 text-blue-500 border-blue-500 border rounded-lg hover:bg-blue-600 transition-colors text-sm font-medium"
           >
             {isEditing ? (
               <>
