@@ -69,13 +69,13 @@ function ConversationMessage({ content, timestamp }: { content: string; timestam
 }
 
 // Output Message - highlighted card that stands out
-function OutputMessage({ 
-  content, 
-  corrections, 
-  sources, 
+function OutputMessage({
+  content,
+  corrections,
+  sources,
   timestamp,
   title = "Revised Section"
-}: { 
+}: {
   content: string
   corrections?: Correction[]
   sources?: Source[]
@@ -86,46 +86,50 @@ function OutputMessage({
 
   return (
     <div className="py-4">
-      {/* Output Card - stands out with background */}
-      <div className="bg-card border border-border rounded-xl p-5 shadow-sm">
-        {/* Header label */}
-        <p className="text-xs font-semibold text-primary uppercase tracking-wider mb-3">
+      {/* Output Card - prominent with elevated styling */}
+      <div className="bg-accent/30 border border-border/60 rounded-2xl p-6 shadow-md backdrop-blur-sm">
+        {/* Header label with better hierarchy */}
+        <p className="text-[11px] font-bold text-primary uppercase tracking-[0.1em] mb-4 select-none">
           {title}
         </p>
 
-        {/* Main content */}
-        <p className="text-sm leading-relaxed text-foreground">
+        {/* Main content with improved readability */}
+        <div className="text-[15px] leading-[1.7] text-foreground font-normal">
           {content}
-        </p>
+        </div>
 
         {/* Toggle for details */}
         {(corrections || sources) && (
-          <div className="mt-4 pt-4 border-t border-border">
+          <div className="mt-5 pt-5 border-t border-border/50">
             <button
               onClick={() => setShowDetails(!showDetails)}
-              className="flex items-center gap-2 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+              className="flex items-center gap-2 text-[13px] font-medium text-muted-foreground/80 hover:text-foreground transition-colors group"
             >
-              {showDetails ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+              {showDetails ? (
+                <ChevronUp className="w-4 h-4 group-hover:translate-y-[-1px] transition-transform" />
+              ) : (
+                <ChevronDown className="w-4 h-4 group-hover:translate-y-[1px] transition-transform" />
+              )}
               {showDetails ? "Hide details" : "View corrections & sources"}
             </button>
 
             {showDetails && (
-              <div className="mt-4 space-y-5">
+              <div className="mt-5 space-y-6 animate-in fade-in duration-200">
                 {/* Corrections */}
                 {corrections && corrections.length > 0 && (
                   <div className="space-y-3">
-                    <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    <h4 className="text-[11px] font-bold text-muted-foreground uppercase tracking-[0.1em]">
                       Corrections
                     </h4>
-                    <div className="space-y-2">
+                    <div className="space-y-3">
                       {corrections.map((correction, index) => (
-                        <div key={index} className="text-sm border-l-2 border-border pl-3 py-1">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="line-through text-muted-foreground">{correction.original}</span>
-                            <span className="text-muted-foreground/50">→</span>
+                        <div key={index} className="text-[14px] border-l-2 border-primary/40 pl-4 py-1.5">
+                          <div className="flex flex-wrap items-center gap-2.5 mb-1">
+                            <span className="line-through text-muted-foreground/70">{correction.original}</span>
+                            <span className="text-muted-foreground/40 font-light">→</span>
                             <span className="font-medium text-foreground">{correction.corrected}</span>
                           </div>
-                          <p className="text-xs text-muted-foreground mt-1">{correction.reason}</p>
+                          <p className="text-[12px] text-muted-foreground/80 leading-relaxed">{correction.reason}</p>
                         </div>
                       ))}
                     </div>
@@ -134,8 +138,8 @@ function OutputMessage({
 
                 {/* Sources */}
                 {sources && sources.length > 0 && (
-                  <div className="space-y-2">
-                    <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                  <div className="space-y-3">
+                    <h4 className="text-[11px] font-bold text-muted-foreground uppercase tracking-[0.1em]">
                       Sources
                     </h4>
                     <div className="flex flex-wrap gap-2">
@@ -145,10 +149,10 @@ function OutputMessage({
                           href={source.url || "#"}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs text-muted-foreground hover:text-foreground border border-border rounded-md hover:border-primary/30 transition-colors"
+                          className="inline-flex items-center gap-2 px-3 py-1.5 text-[13px] text-muted-foreground hover:text-foreground bg-background/50 border border-border/60 rounded-lg hover:border-primary/40 hover:shadow-sm transition-all duration-200"
                         >
-                          <ExternalLink className="w-3 h-3" />
-                          {source.title}
+                          <ExternalLink className="w-3.5 h-3.5" />
+                          <span className="font-medium">{source.title}</span>
                         </a>
                       ))}
                     </div>
@@ -161,7 +165,7 @@ function OutputMessage({
       </div>
 
       {timestamp && (
-        <span className="text-xs text-muted-foreground mt-2 block">{timestamp}</span>
+        <span className="text-[11px] text-muted-foreground/70 mt-2.5 block">{timestamp}</span>
       )}
     </div>
   )

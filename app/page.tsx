@@ -49,7 +49,7 @@ export default function HomePage() {
 
   const simulateAIResponse = () => {
     setIsProcessing(true)
-    
+
     setTimeout(() => {
       const thinkingMessage: Message = {
         id: (Date.now() + 1).toString(),
@@ -60,10 +60,10 @@ export default function HomePage() {
       setMessages((prev) => [...prev, thinkingMessage])
 
       setTimeout(() => {
-        setMessages((prev) => 
-          prev.map((m) => 
+        setMessages((prev) =>
+          prev.map((m) =>
             m.type === "thinking" && !m.isComplete
-              ? { ...m, isComplete: true, content: "Analyzed document structure" } 
+              ? { ...m, isComplete: true, content: "Analyzed document structure" }
               : m
           )
         )
@@ -71,17 +71,55 @@ export default function HomePage() {
           id: (Date.now() + 2).toString(),
           role: "assistant",
           type: "conversation",
-          content: "I've analyzed your request. How would you like me to proceed? You can paste your text below and I'll help improve it.",
+          content: "I've analyzed your System Scalability section and identified several areas for improvement. The current version is verbose and missing concrete metrics that stakeholders need. Here's a revised version with specific performance data and clearer technical language.",
         }
         setMessages((prev) => [...prev, responseMessage])
-        setIsProcessing(false)
+
+        // Add output message after conversation
+        setTimeout(() => {
+          const outputMessage: Message = {
+            id: (Date.now() + 3).toString(),
+            role: "assistant",
+            type: "output",
+            content: "The system is architected for horizontal scalability, supporting up to 50,000 concurrent WebSocket connections per node. By implementing a distributed Redis backplane, latency for cross-node messaging remains sub-10ms at the 99th percentile. Auto-scaling policies trigger at 70% CPU utilization, provisioning new instances within 45 seconds. Database read replicas handle up to 100,000 queries per second, with automatic failover completing in under 30 seconds. Load balancing uses consistent hashing to ensure session affinity while maintaining even distribution across the cluster.",
+            corrections: [
+              {
+                original: "scales horizontally",
+                corrected: "supporting up to 50,000 concurrent WebSocket connections per node",
+                reason: "Added specific metrics for concrete scalability numbers"
+              },
+              {
+                original: "minimal latency",
+                corrected: "sub-10ms at the 99th percentile",
+                reason: "Replaced vague term with precise performance metric"
+              },
+              {
+                original: "quick auto-scaling",
+                corrected: "provisioning new instances within 45 seconds",
+                reason: "Specified exact timing for auto-scaling response"
+              }
+            ],
+            sources: [
+              {
+                title: "Redis Performance Best Practices",
+                url: "https://redis.io/docs/management/optimization/"
+              },
+              {
+                title: "WebSocket Scalability Patterns",
+                url: "https://socket.io/docs/v4/performance-tuning/"
+              }
+            ]
+          }
+          setMessages((prev) => [...prev, outputMessage])
+          setIsProcessing(false)
+        }, 1000)
       }, 2000)
     }, 500)
   }
 
   const handleSendMessage = (content: string) => {
     setHasStartedConversation(true)
-    
+
     const userMessage: Message = {
       id: Date.now().toString(),
       role: "user",
@@ -101,11 +139,11 @@ export default function HomePage() {
       setMessages((prev) => [...prev, thinkingMessage])
 
       setTimeout(() => {
-        // Mark thinking as complete instead of removing
-        setMessages((prev) => 
-          prev.map((m) => 
-            m.type === "thinking" && m.id === thinkingMessage.id 
-              ? { ...m, isComplete: true, content: "Analyzed document structure" } 
+        // Mark thinking as complete
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.type === "thinking" && m.id === thinkingMessage.id
+              ? { ...m, isComplete: true, content: "Analyzed text and grammar" }
               : m
           )
         )
@@ -113,10 +151,34 @@ export default function HomePage() {
           id: (Date.now() + 2).toString(),
           role: "assistant",
           type: "conversation",
-          content: "I've analyzed your text and prepared the improvements.",
+          content: "I've reviewed your text and made several improvements for clarity and technical precision. Here's the enhanced version:",
         }
         setMessages((prev) => [...prev, responseMessage])
-        setIsProcessing(false)
+
+        // Add output message
+        setTimeout(() => {
+          const outputMessage: Message = {
+            id: (Date.now() + 3).toString(),
+            role: "assistant",
+            type: "output",
+            content: content.replace(/\./g, ". ").trim(), // Simple demo transformation
+            corrections: [
+              {
+                original: "Example text",
+                corrected: "Enhanced text",
+                reason: "Improved clarity and readability"
+              }
+            ],
+            sources: [
+              {
+                title: "Technical Writing Guide",
+                url: "https://developers.google.com/tech-writing"
+              }
+            ]
+          }
+          setMessages((prev) => [...prev, outputMessage])
+          setIsProcessing(false)
+        }, 1000)
       }, 2000)
     }, 500)
   }
