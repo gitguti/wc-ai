@@ -8,6 +8,7 @@ import { ChatMessage, UserMessage } from "@/components/chat-message"
 import { ChatInput } from "@/components/chat-input"
 import { ConnectionModal } from "@/components/connection-modal"
 import { ArtifactSidebar } from "@/components/artifact-sidebar"
+import { ChatSkeleton } from "@/components/chat-skeleton"
 
 type ActionType = "improve" | "align" | "fetch-similar" | "ask-wiki" | null
 
@@ -49,6 +50,7 @@ export default function HomePage() {
   // Connection state
   const [showConnectionModal, setShowConnectionModal] = useState(false)
   const [showLanding, setShowLanding] = useState(true)
+  const [showSkeleton, setShowSkeleton] = useState(false)
   const [hasTextLoaded, setHasTextLoaded] = useState(false)
 
   // Document state
@@ -90,6 +92,7 @@ export default function HomePage() {
     setCurrentVersion(1)
     setHasTextLoaded(true)
     setShowConnectionModal(false)
+    setShowSkeleton(false)
     setShowLanding(false)
   }
 
@@ -119,6 +122,7 @@ export default function HomePage() {
     setCurrentVersion(1)
     setHasTextLoaded(true)
     setShowConnectionModal(false)
+    setShowSkeleton(false)
     setShowLanding(false)
   }
 
@@ -171,6 +175,7 @@ export default function HomePage() {
   // Handle new session
   const handleNewSession = () => {
     setShowConnectionModal(false)
+    setShowSkeleton(false)
     setShowLanding(true)
     setHasTextLoaded(false)
     setCurrentDocument(null)
@@ -347,80 +352,108 @@ export default function HomePage() {
               <Sparkles className="w-8 h-8 text-primary" />
             </div>
             <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
-              Improve Your Technical Writing with AI
+              Hello! How can I help you today?
             </h1>
             <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-              WriteFlow AI helps you enhance technical requirements, specifications, and documentation with precise metrics, clearer language, and better structure.
+              I can help you improve requirements, align them with your system, fetch similar examples, and query best practices from your knowledge base.
             </p>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-6 mb-12">
-            <div className="p-8 rounded-2xl border border-border bg-card hover:border-orange-500/50 transition-all">
-              <div className="w-12 h-12 rounded-xl bg-orange-500/10 flex items-center justify-center mb-4">
-                <Hash className="w-6 h-6 text-orange-500" />
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mb-12">
+            {/* Capability Cards */}
+            <div className="p-6 rounded-xl border border-border bg-card">
+              <div className="w-10 h-10 rounded-lg bg-orange-500/10 flex items-center justify-center mb-3">
+                <Lightbulb className="w-5 h-5 text-orange-500" />
               </div>
-              <h3 className="text-xl font-semibold text-foreground mb-3">Connect Existing Text</h3>
-              <p className="text-muted-foreground mb-6">
-                Fetch a text from your Product Structure Information Model using its hash identifier. Maintain context and hierarchy while improving your content.
+              <h3 className="font-semibold text-foreground mb-2">Improve Requirements</h3>
+              <p className="text-sm text-muted-foreground">
+                Enhance with specific metrics and clearer technical language.
               </p>
-              <ul className="space-y-2 text-sm text-muted-foreground">
-                <li className="flex items-start gap-2">
-                  <span className="text-orange-500 mt-0.5">✓</span>
-                  <span>Access existing requirements and specs</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-orange-500 mt-0.5">✓</span>
-                  <span>Preserve hierarchy and metadata</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-orange-500 mt-0.5">✓</span>
-                  <span>Track versions and changes</span>
-                </li>
-              </ul>
             </div>
 
-            <div className="p-8 rounded-2xl border border-border bg-card hover:border-orange-500/50 transition-all">
-              <div className="w-12 h-12 rounded-xl bg-orange-500/10 flex items-center justify-center mb-4">
-                <FileText className="w-6 h-6 text-orange-500" />
+            <div className="p-6 rounded-xl border border-border bg-card">
+              <div className="w-10 h-10 rounded-lg bg-blue-500/10 flex items-center justify-center mb-3">
+                <GitBranch className="w-5 h-5 text-blue-500" />
               </div>
-              <h3 className="text-xl font-semibold text-foreground mb-3">Create from Scratch</h3>
-              <p className="text-muted-foreground mb-6">
-                Start with a new document and get AI-powered suggestions to improve clarity, add specific metrics, and enhance technical accuracy.
+              <h3 className="font-semibold text-foreground mb-2">Align Requirements</h3>
+              <p className="text-sm text-muted-foreground">
+                Check consistency with related requirements in your system.
               </p>
-              <ul className="space-y-2 text-sm text-muted-foreground">
-                <li className="flex items-start gap-2">
-                  <span className="text-orange-500 mt-0.5">✓</span>
-                  <span>Write or paste your content</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-orange-500 mt-0.5">✓</span>
-                  <span>Get instant improvement suggestions</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-orange-500 mt-0.5">✓</span>
-                  <span>See corrections with explanations</span>
-                </li>
-              </ul>
+            </div>
+
+            <div className="p-6 rounded-xl border border-border bg-card">
+              <div className="w-10 h-10 rounded-lg bg-purple-500/10 flex items-center justify-center mb-3">
+                <Search className="w-5 h-5 text-purple-500" />
+              </div>
+              <h3 className="font-semibold text-foreground mb-2">Fetch Similar</h3>
+              <p className="text-sm text-muted-foreground">
+                Find similar requirements from your database.
+              </p>
+            </div>
+
+            <div className="p-6 rounded-xl border border-border bg-card">
+              <div className="w-10 h-10 rounded-lg bg-green-500/10 flex items-center justify-center mb-3">
+                <MessageSquare className="w-5 h-5 text-green-500" />
+              </div>
+              <h3 className="font-semibold text-foreground mb-2">Ask Wiki</h3>
+              <p className="text-sm text-muted-foreground">
+                Query best practices from CarWeaver Wiki.
+              </p>
             </div>
           </div>
 
-          <div className="text-center">
+          <div className="text-center mb-8">
+            <p className="text-lg font-medium text-foreground mb-6">
+              To get started, choose how you'd like to begin:
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-6 max-w-3xl mx-auto mb-12">
             <button
               onClick={() => {
                 setShowLanding(false)
+                setShowSkeleton(true)
                 setShowConnectionModal(true)
               }}
-              className="inline-flex items-center gap-2 px-8 py-4 bg-orange-500 text-white font-semibold rounded-xl hover:bg-orange-600 transition-colors text-lg shadow-lg hover:shadow-xl"
+              className="group p-8 rounded-2xl border-2 border-border bg-card hover:border-orange-500/50 hover:bg-accent/30 transition-all text-left"
             >
-              Get Started
-              <ChevronRight className="w-5 h-5" />
+              <div className="w-12 h-12 rounded-xl bg-orange-500/10 flex items-center justify-center mb-4 group-hover:bg-orange-500/20 transition-colors">
+                <Hash className="w-6 h-6 text-orange-500" />
+              </div>
+              <h3 className="text-xl font-semibold text-foreground mb-2">Fetch Existing Text</h3>
+              <p className="text-muted-foreground text-sm">
+                Connect to a text from your Product Structure using its hash identifier.
+              </p>
             </button>
-            <p className="text-sm text-muted-foreground mt-4">
+
+            <button
+              onClick={() => {
+                setShowLanding(false)
+                setShowSkeleton(true)
+                setShowConnectionModal(true)
+              }}
+              className="group p-8 rounded-2xl border-2 border-border bg-card hover:border-orange-500/50 hover:bg-accent/30 transition-all text-left"
+            >
+              <div className="w-12 h-12 rounded-xl bg-orange-500/10 flex items-center justify-center mb-4 group-hover:bg-orange-500/20 transition-colors">
+                <FileText className="w-6 h-6 text-orange-500" />
+              </div>
+              <h3 className="text-xl font-semibold text-foreground mb-2">Create from Scratch</h3>
+              <p className="text-muted-foreground text-sm">
+                Start with new content and get AI-powered improvement suggestions.
+              </p>
+            </button>
+          </div>
+
+          <div className="text-center">
+            <p className="text-sm text-muted-foreground">
               No setup required • Start improving immediately
             </p>
           </div>
         </div>
       )}
+
+      {/* Chat Skeleton */}
+      {showSkeleton && !hasTextLoaded && <ChatSkeleton />}
 
       {/* Connection Modal */}
       {showConnectionModal && !hasTextLoaded && (
@@ -429,6 +462,7 @@ export default function HomePage() {
           onCreateNew={handleCreateNew}
           onClose={() => {
             setShowConnectionModal(false)
+            setShowSkeleton(false)
             setShowLanding(true)
           }}
         />
