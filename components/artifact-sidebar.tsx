@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { ChevronLeft, ChevronRight, Save, ChevronDown, Search, Calendar, User } from "lucide-react"
+import { ChevronLeft, ChevronRight, Save, ChevronDown, Search, Calendar, User, Sparkles } from "lucide-react"
 
 interface Version {
   id: string
@@ -78,10 +78,13 @@ export function ArtifactSidebar({
 
   if (isCollapsed) {
     return (
-      <div className="fixed left-0 top-0 h-full flex items-center z-40">
-        <button
+      <div className="h-full bg-background border-r border-border flex flex-col items-center justify-start pt-4 gap-3">
+          <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center">
+            <Sparkles className="h-4 w-4 text-primary-foreground" />
+          </div>
+                <button
           onClick={onToggleCollapse}
-          className="bg-background border border-border rounded-r-lg p-2 hover:bg-accent transition-colors shadow-md ml-0"
+          className="hover:bg-accent rounded-lg p-1.5 transition-colors"
         >
           <ChevronRight className="w-5 h-5" />
         </button>
@@ -90,16 +93,26 @@ export function ArtifactSidebar({
   }
 
   return (
-    <div className="fixed left-0 top-0 h-full w-[480px] bg-background border-r border-border shadow-2xl z-40 flex flex-col">
-      {/* Header */}
+    <div className="h-full bg-background flex flex-col">
+      {/* Logo Header */}
+      <div className="flex items-center justify-between p-4 border-b border-border">
+        <div className="flex items-center gap-2.5">
+          <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center">
+            <Sparkles className="h-4 w-4 text-primary-foreground" />
+          </div>
+          <span className="font-semibold text-lg">WC AI</span>
+        </div>
+        <button
+          onClick={onToggleCollapse}
+          className="hover:bg-accent rounded-lg p-1.5 transition-colors"
+        >
+          <ChevronLeft className="w-5 h-5" />
+        </button>
+      </div>
+
+      {/* Content Header */}
       <div className="flex items-center justify-between p-4 border-b border-border">
         <div className="flex items-center gap-3 flex-1">
-          <button
-            onClick={onToggleCollapse}
-            className="hover:bg-accent rounded-lg p-1.5 transition-colors"
-          >
-            <ChevronLeft className="w-5 h-5" />
-          </button>
 
           {/* Version Dropdown */}
           <div className="relative">

@@ -342,61 +342,62 @@ export default function HomePage() {
   }
 
   return (
-    <div className="min-h-screen bg-background flex">
+    <div className="flex h-screen bg-background">
       {/* Landing Page */}
       {showLanding && !hasTextLoaded && (
-        <div className="container mx-auto my-auto px-4 py-16 max-w-5xl">
-          <div className="text-center mb-8">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary/10 mb-6">
-              <Sparkles className="w-8 h-8 text-primary" />
+        <div className="flex-1 flex items-center justify-center">
+          <div className="container mx-auto px-4 py-16 max-w-5xl">
+            <div className="text-center mb-8">
+              <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary/10 mb-6">
+                <Sparkles className="w-8 h-8 text-primary" />
+              </div>
+              <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
+                Work smarter with your requirements
+              </h1>
+              <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+                Improve, validate and explore requirements using your existing system and knowledge base.
+              </p>
             </div>
-            <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
-              Work smarter with your requirements
-            </h1>
-            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-Improve, validate and explore requirements using your existing system and knowledge base.
-            </p>
-          </div>
 
-          <div className="flex justify-center mx-auto">
-                          <p className="text-lg mb-6">
-              To get started, choose how you'd like to begin:
-            </p>
+            <div className="flex justify-center mx-auto">
+              <p className="text-lg mb-6">
+                To get started, choose how you'd like to begin:
+              </p>
+            </div>
 
-</div>
+            <div className="flex justify-center gap-4">
+              {/* Primary Button - Fetch Existing */}
+              <button
+                onClick={() => {
+                  setMode("connect")
+                  setShowLanding(false)
+                  setShowConnectionModal(true)
+                }}
+                className="inline-flex items-center gap-2 px-6 py-3 bg-orange-500 text-white font-semibold rounded-lg hover:bg-orange-600 transition-colors shadow-md hover:shadow-lg"
+              >
+                <Hash className="w-5 h-5" />
+                Fetch existing
+              </button>
 
-          <div className="flex justify-center gap-4">
-            {/* Primary Button - Fetch Existing */}
-            <button
-              onClick={() => {
-                setMode("connect")
-                setShowLanding(false)
-                setShowConnectionModal(true)
-              }}
-              className="inline-flex items-center gap-2 px-6 py-3 bg-orange-500 text-white font-semibold rounded-lg hover:bg-orange-600 transition-colors shadow-md hover:shadow-lg"
-            >
-              <Hash className="w-5 h-5" />
-              Fetch existing
-            </button>
+              {/* Outlined Button - Create from Scratch */}
+              <button
+                onClick={() => {
+                  setMode("create")
+                  setShowLanding(false)
+                  setShowConnectionModal(true)
+                }}
+                className="inline-flex items-center gap-2 px-6 py-3 border-2 border-border text-foreground font-semibold rounded-lg hover:border-orange-500 transition-colors"
+              >
+                <FileText className="w-5 h-5" />
+                Create from Scratch
+              </button>
+            </div>
 
-            {/* Outlined Button - Create from Scratch */}
-            <button
-              onClick={() => {
-                setMode("create")
-                setShowLanding(false)
-                setShowConnectionModal(true)
-              }}
-              className="inline-flex items-center gap-2 px-6 py-3 border-2 border-border text-foreground font-semibold rounded-lg hover:border-orange-500 transition-colors"
-            >
-              <FileText className="w-5 h-5" />
-              Create from Scratch
-            </button>
-          </div>
-
-          <div className="text-center mt-8">
-            <p className="text-sm text-muted-foreground">
-              No setup required • Start improving immediately
-            </p>
+            <div className="text-center mt-8">
+              <p className="text-sm text-muted-foreground">
+                No setup required • Start improving immediately
+              </p>
+            </div>
           </div>
         </div>
       )}
@@ -420,152 +421,151 @@ Improve, validate and explore requirements using your existing system and knowle
         </>
       )}
 
-      {/* Artifact Sidebar */}
-      {hasTextLoaded && currentDocument && (
-        <ArtifactSidebar
-          content={currentDocument.content}
-          metadata={currentDocument.metadata}
-          hierarchy={currentDocument.hierarchy}
-          versions={versions}
-          currentVersion={currentVersion}
-          isCollapsed={isSidebarCollapsed}
-          onToggleCollapse={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
-          onSave={handleSave}
-          onVersionChange={handleVersionChange}
-          onContentChange={handleContentChange}
-        />
-      )}
-
-      {/* Header */}
+      {/* App Layout - Sidebar, Header, and Main Content */}
       {!showLanding && (
-        <header className="sticky top-0 z-50 border-b border-border/50 bg-background/95 backdrop-blur-sm">
-          <div className="container mx-auto flex items-center justify-between px-4 py-3">
-            <div className="flex items-center gap-2.5">
-              <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center">
-                <Sparkles className="h-4 w-4 text-primary-foreground" />
-              </div>
-              <span className="font-semibold text-lg">WriteFlow AI</span>
-            </div>
-            <div className="flex items-center gap-3">
-              {hasTextLoaded && (
-                <button
-                  onClick={handleNewSession}
-                  className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-accent rounded-lg transition-colors"
-                >
-                  <RefreshCw className="w-4 h-4" />
-                  New Session
-                </button>
-              )}
-              <ThemeToggle />
-              <div className="h-8 w-8 rounded-full bg-foreground text-background flex items-center justify-center text-xs font-semibold">
-                J
-              </div>
-            </div>
-          </div>
-        </header>
-      )}
-
-      {/* Main Content */}
-      {!showLanding && (
-        <main
-          className={`container mx-auto px-4 py-8 transition-all duration-300 ${
-            hasTextLoaded && !isSidebarCollapsed ? "ml-[480px]" : ""
-          } max-w-4xl min-h-screen`}
-        >
-          {!hasTextLoaded && (
-            /* Empty state while modal is open */
-            <div className="flex items-center justify-center min-h-[60vh]">
-              <div className="text-center text-muted-foreground/40">
-                <p className="text-lg">Loading workspace...</p>
-              </div>
+        <>
+          {/* Artifact Sidebar - Full Height */}
+          {hasTextLoaded && currentDocument && (
+            <div className={`shrink-0 border-r border-border/50 overflow-hidden transition-all duration-300 flex flex-col ${!isSidebarCollapsed ? 'w-[480px]' : 'w-[80px]'}`}>
+              <ArtifactSidebar
+                content={currentDocument.content}
+                metadata={currentDocument.metadata}
+                hierarchy={currentDocument.hierarchy}
+                versions={versions}
+                currentVersion={currentVersion}
+                isCollapsed={isSidebarCollapsed}
+                onToggleCollapse={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
+                onSave={handleSave}
+                onVersionChange={handleVersionChange}
+                onContentChange={handleContentChange}
+              />
             </div>
           )}
 
-          {hasTextLoaded && (
-            <>
-              {/* Greeting */}
-              <div className="mb-8">
-                <h1 className="text-2xl font-bold text-foreground mb-2">
-                  You might find these prompts useful
-                </h1>
-                <p className="text-sm text-muted-foreground">
-                  Select a prompt to get started, or type your own message below.
-                </p>
-              </div>
-
-              {/* Action Prompt Cards */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-8">
-                <ActionCard
-                  icon={Lightbulb}
-                  title="Improve Requirement"
-                  description="Enhance with specific metrics and clearer language."
-                  onClick={() => handleActionClick("improve")}
-                  isActive={activeAction === "improve"}
-                  iconColor="orange"
-                />
-                <ActionCard
-                  icon={GitBranch}
-                  title="Align with Relevant Requirements"
-                  description="Check consistency with related requirements."
-                  onClick={() => handleActionClick("align")}
-                  isActive={activeAction === "align"}
-                  iconColor="blue"
-                />
-                <ActionCard
-                  icon={Search}
-                  title="Fetch Similar Requirements"
-                  description="Find similar requirements in the database."
-                  onClick={() => handleActionClick("fetch-similar")}
-                  isActive={activeAction === "fetch-similar"}
-                  iconColor="purple"
-                />
-                <ActionCard
-                  icon={MessageSquare}
-                  title="Ask CarWeaver Wiki"
-                  description="Query best practices from the wiki."
-                  onClick={() => handleActionClick("ask-wiki")}
-                  isActive={activeAction === "ask-wiki"}
-                  iconColor="green"
-                />
-              </div>
-
-              {/* Messages */}
-              {messages.length > 0 && (
-                <div className="space-y-1 mb-28">
-                  {messages.map((message) =>
-                    message.role === "user" ? (
-                      <UserMessage key={message.id} content={message.content} />
-                    ) : (
-                      <ChatMessage
-                        key={message.id}
-                        type={message.type || "conversation"}
-                        content={message.content}
-                        corrections={message.corrections}
-                        sources={message.sources}
-                        isComplete={message.isComplete}
-                      />
-                    )
-                  )}
+          {/* Right Section - Header and Main Content */}
+          <div className="flex flex-col flex-1 overflow-hidden">
+            {/* Header */}
+            <header className="shrink-0 border-b border-border/50 bg-background/95 backdrop-blur-sm">
+              <div className="flex items-center justify-between px-4 py-3">
+                <div className="flex items-center gap-2.5">
                 </div>
-              )}
+                <div className="flex items-center gap-3">
+                  {hasTextLoaded && (
+                    <button
+                      onClick={handleNewSession}
+                      className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-accent rounded-lg transition-colors"
+                    >
+                      <RefreshCw className="w-4 h-4" />
+                      New Session
+                    </button>
+                  )}
+                  <ThemeToggle />
+                  <div className="h-8 w-8 rounded-full bg-foreground text-background flex items-center justify-center text-xs font-semibold">
+                    J
+                  </div>
+                </div>
+              </div>
+            </header>
+
+            {/* Main Content Area */}
+            <div className="flex flex-col flex-1 overflow-hidden">
+              {/* Content Scroll Area */}
+              <main className="flex-1 overflow-y-auto">
+                {!hasTextLoaded && (
+                  /* Empty state while modal is open */
+                  <div className="flex items-center justify-center h-full">
+                    <div className="text-center text-muted-foreground/40">
+                      <p className="text-lg">Loading workspace...</p>
+                    </div>
+                  </div>
+                )}
+
+                {hasTextLoaded && (
+                  <div className="w-full max-w-4xl mx-auto px-4 py-8">
+                    {/* Greeting */}
+                    <div className="mb-8">
+                      <h1 className="text-2xl font-bold text-foreground mb-2">
+                        You might find these prompts useful
+                      </h1>
+                      <p className="text-sm text-muted-foreground">
+                        Select a prompt to get started, or type your own message below.
+                      </p>
+                    </div>
+
+                    {/* Action Prompt Cards */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-8">
+                      <ActionCard
+                        icon={Lightbulb}
+                        title="Improve Requirement"
+                        description="Enhance with specific metrics and clearer language."
+                        onClick={() => handleActionClick("improve")}
+                        isActive={activeAction === "improve"}
+                        iconColor="orange"
+                      />
+                      <ActionCard
+                        icon={GitBranch}
+                        title="Align with Relevant Requirements"
+                        description="Check consistency with related requirements."
+                        onClick={() => handleActionClick("align")}
+                        isActive={activeAction === "align"}
+                        iconColor="blue"
+                      />
+                      <ActionCard
+                        icon={Search}
+                        title="Fetch Similar Requirements"
+                        description="Find similar requirements in the database."
+                        onClick={() => handleActionClick("fetch-similar")}
+                        isActive={activeAction === "fetch-similar"}
+                        iconColor="purple"
+                      />
+                      <ActionCard
+                        icon={MessageSquare}
+                        title="Ask CarWeaver Wiki"
+                        description="Query best practices from the wiki."
+                        onClick={() => handleActionClick("ask-wiki")}
+                        isActive={activeAction === "ask-wiki"}
+                        iconColor="green"
+                      />
+                    </div>
+
+                    {/* Messages */}
+                    {messages.length > 0 && (
+                      <div className="space-y-1 pb-8">
+                        {messages.map((message) =>
+                          message.role === "user" ? (
+                            <UserMessage key={message.id} content={message.content} />
+                          ) : (
+                            <ChatMessage
+                              key={message.id}
+                              type={message.type || "conversation"}
+                              content={message.content}
+                              corrections={message.corrections}
+                              sources={message.sources}
+                              isComplete={message.isComplete}
+                            />
+                          )
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </main>
 
               {/* Chat Input - Fixed at bottom */}
-              <div
-                className={`fixed bottom-0 right-0 bg-background/95 backdrop-blur-sm border-t border-border/50 py-4 transition-all duration-300 ${
-                  hasTextLoaded && !isSidebarCollapsed ? "left-[480px]" : "left-0"
-                }`}
-              >
-                <div className="container mx-auto px-4 max-w-4xl">
-                  <ChatInput
-                    onSend={handleSendMessage}
-                    placeholder="Ask or search for anything..."
-                    disabled={isProcessing}
-                  />
+              {hasTextLoaded && (
+                <div className="shrink-0 border-t border-border/50 bg-background/95 backdrop-blur-sm py-4">
+                  <div className="w-full max-w-4xl mx-auto px-4">
+                    <ChatInput
+                      onSend={handleSendMessage}
+                      placeholder="Ask or search for anything..."
+                      disabled={isProcessing}
+                    />
+                  </div>
                 </div>
-              </div>
-            </>
-          )}
-        </main>
+              )}
+            </div>
+          </div>
+        </>
       )}
     </div>
   )
