@@ -98,66 +98,69 @@ function OutputMessage({
           {content}
         </div>
 
-        {/* Toggle for details */}
+        {/* Toggle for details and inline sources */}
         {(corrections || sources) && (
           <div className="mt-5 pt-5 border-t border-border/50">
-            <button
-              onClick={() => setShowDetails(!showDetails)}
-              className="flex items-center gap-2 text-[13px] font-medium text-muted-foreground/80 hover:text-foreground transition-colors group"
-            >
-              {showDetails ? (
-                <ChevronUp className="w-4 h-4 group-hover:translate-y-[-1px] transition-transform" />
-              ) : (
-                <ChevronDown className="w-4 h-4 group-hover:translate-y-[1px] transition-transform" />
+            <div className="flex flex-wrap items-center gap-2">
+              {/* Corrections toggle button */}
+              {corrections && corrections.length > 0 && (
+                <button
+                  onClick={() => setShowDetails(!showDetails)}
+                  className="flex items-center gap-2 text-[13px] font-medium text-muted-foreground/80 hover:text-foreground transition-colors group"
+                >
+                  {showDetails ? (
+                    <ChevronUp className="w-4 h-4 group-hover:translate-y-[-1px] transition-transform" />
+                  ) : (
+                    <ChevronDown className="w-4 h-4 group-hover:translate-y-[1px] transition-transform" />
+                  )}
+                  {showDetails ? "Hide corrections" : "View corrections"}
+                </button>
               )}
-              {showDetails ? "Hide details" : "View corrections & sources"}
-            </button>
 
-            {showDetails && (
-              <div className="mt-5 space-y-6 animate-in fade-in duration-200">
-                {/* Corrections */}
-                {corrections && corrections.length > 0 && (
+              {/* Inline sources (up to 3) */}
+              {sources && sources.length > 0 && (
+                <>
+                  {sources.slice(0, 3).map((source, index) => (
+                    <a
+                      key={index}
+                      href={source.url || "#"}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[12px] text-muted-foreground hover:text-foreground bg-background/50 border border-border/60 rounded-md hover:border-orange-500/40 hover:shadow-sm transition-all duration-200"
+                    >
+                      <ExternalLink className="w-3 h-3" />
+                      <span className="font-medium">{source.title}</span>
+                    </a>
+                  ))}
+                  {sources.length > 3 && (
+                    <span className="text-[12px] text-muted-foreground/60 font-medium">
+                      +{sources.length - 3} more
+                    </span>
+                  )}
+                </>
+              )}
+            </div>
+
+            {/* Corrections details (expandable) */}
+            {showDetails && corrections && corrections.length > 0 && (
+              <div className="mt-5 animate-in fade-in duration-200">
+                <div className="space-y-3">
+                  <h4 className="text-[11px] font-bold text-muted-foreground uppercase tracking-[0.1em]">
+                    Corrections
+                  </h4>
                   <div className="space-y-3">
-                    <h4 className="text-[11px] font-bold text-muted-foreground uppercase tracking-[0.1em]">
-                      Corrections
-                    </h4>
-                    <div className="space-y-3">
-                      {corrections.map((correction, index) => (
-                        <div key={index} className="text-[14px] border-l-2 border-primary/40 pl-4 py-1.5">
-                          <div className="flex flex-wrap items-center gap-2.5 mb-1">
-                            <span className="line-through text-muted-foreground/70">{correction.original}</span>
-                            <span className="text-muted-foreground/40 font-light">→</span>
-                            <span className="font-medium text-foreground">{correction.corrected}</span>
-                          </div>
-                          <p className="text-[12px] text-muted-foreground/80 leading-relaxed">{correction.reason}</p>
+                    {corrections.map((correction, index) => (
+                      <div key={index} className="text-[14px] border-l-2 border-orange-500/40 pl-4 py-1.5">
+                        <div className="flex flex-wrap items-center gap-2.5 mb-1">
+                          <span className="line-through text-muted-foreground/70">{correction.original}</span>
+                          <span className="text-muted-foreground/40 font-light">→</span>
+                          <span className="font-medium text-foreground">{correction.corrected}</span>
                         </div>
-                      ))}
-                    </div>
+                        <p className="text-[12px] text-muted-foreground/80 leading-relaxed">{correction.reason}</p>
+                      </div>
+                    ))}
                   </div>
-                )}
-
-                {/* Sources */}
-                {sources && sources.length > 0 && (
-                  <div className="space-y-3">
-                    <h4 className="text-[11px] font-bold text-muted-foreground uppercase tracking-[0.1em]">
-                      Sources
-                    </h4>
-                    <div className="flex flex-wrap gap-2">
-                      {sources.map((source, index) => (
-                        <a
-                          key={index}
-                          href={source.url || "#"}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 px-3 py-1.5 text-[13px] text-muted-foreground hover:text-foreground bg-background/50 border border-border/60 rounded-lg hover:border-primary/40 hover:shadow-sm transition-all duration-200"
-                        >
-                          <ExternalLink className="w-3.5 h-3.5" />
-                          <span className="font-medium">{source.title}</span>
-                        </a>
-                      ))}
-                    </div>
-                  </div>
-                )}
+                </div>
               </div>
             )}
           </div>
