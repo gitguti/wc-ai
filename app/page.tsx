@@ -409,30 +409,32 @@ export default function HomePage() {
           </div>
 
           <div className="grid md:grid-cols-2 gap-6 max-w-3xl mx-auto mb-12">
+            {/* Primary Button - Fetch Existing */}
             <button
               onClick={() => {
                 setShowLanding(false)
                 setShowSkeleton(true)
                 setShowConnectionModal(true)
               }}
-              className="group p-8 rounded-2xl border-2 border-border bg-card hover:border-orange-500/50 hover:bg-accent/30 transition-all text-left"
+              className="group p-8 rounded-2xl bg-orange-500 hover:bg-orange-600 transition-all text-left shadow-lg hover:shadow-xl"
             >
-              <div className="w-12 h-12 rounded-xl bg-orange-500/10 flex items-center justify-center mb-4 group-hover:bg-orange-500/20 transition-colors">
-                <Hash className="w-6 h-6 text-orange-500" />
+              <div className="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center mb-4 group-hover:bg-white/30 transition-colors">
+                <Hash className="w-6 h-6 text-white" />
               </div>
-              <h3 className="text-xl font-semibold text-foreground mb-2">Fetch Existing Text</h3>
-              <p className="text-muted-foreground text-sm">
+              <h3 className="text-xl font-semibold text-white mb-2">Fetch Existing Text</h3>
+              <p className="text-white/80 text-sm">
                 Connect to a text from your Product Structure using its hash identifier.
               </p>
             </button>
 
+            {/* Outlined Button - Create from Scratch */}
             <button
               onClick={() => {
                 setShowLanding(false)
                 setShowSkeleton(true)
                 setShowConnectionModal(true)
               }}
-              className="group p-8 rounded-2xl border-2 border-border bg-card hover:border-orange-500/50 hover:bg-accent/30 transition-all text-left"
+              className="group p-8 rounded-2xl border-2 border-border bg-transparent hover:border-orange-500/50 hover:bg-accent/30 transition-all text-left"
             >
               <div className="w-12 h-12 rounded-xl bg-orange-500/10 flex items-center justify-center mb-4 group-hover:bg-orange-500/20 transition-colors">
                 <FileText className="w-6 h-6 text-orange-500" />
