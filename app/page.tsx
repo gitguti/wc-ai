@@ -435,7 +435,7 @@ export default function HomePage() {
       {showConnectionModal && !hasTextLoaded && (
         <>
           {/* Blurred Overlay */}
-          <div className="fixed inset-0 bg-background/60 backdrop-blur-md z-40" />
+          <div className="fixed inset-0 bg-background/60 backdrop-blur-md z-[100]" />
 
           {/* Modal */}
           <ConnectionModal
@@ -501,6 +501,15 @@ export default function HomePage() {
             hasTextLoaded && !isSidebarCollapsed ? "ml-[480px]" : ""
           } max-w-4xl min-h-screen`}
         >
+          {!hasTextLoaded && (
+            /* Empty state while modal is open */
+            <div className="flex items-center justify-center min-h-[60vh]">
+              <div className="text-center text-muted-foreground/40">
+                <p className="text-lg">Loading workspace...</p>
+              </div>
+            </div>
+          )}
+
           {hasTextLoaded && (
             <>
               {/* Greeting */}
