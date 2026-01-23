@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { ChevronLeft, ChevronRight, Save, ChevronDown, Search, Calendar, User } from "lucide-react"
 
 interface Version {
@@ -54,6 +54,11 @@ export function ArtifactSidebar({
   const [showVersions, setShowVersions] = useState(false)
   const [versionSearch, setVersionSearch] = useState("")
 
+  // Sync editedContent with content prop when it changes (e.g., version change)
+  useEffect(() => {
+    setEditedContent(content)
+  }, [content])
+
   const handleSave = () => {
     onSave(editedContent)
     onContentChange(editedContent)
@@ -73,19 +78,19 @@ export function ArtifactSidebar({
 
   if (isCollapsed) {
     return (
-      <div className="fixed right-0 top-0 h-full flex items-center z-40">
+      <div className="fixed left-0 top-0 h-full flex items-center z-40">
         <button
           onClick={onToggleCollapse}
-          className="bg-background border border-border rounded-l-lg p-2 hover:bg-accent transition-colors shadow-md"
+          className="bg-background border border-border rounded-r-lg p-2 hover:bg-accent transition-colors shadow-md ml-0"
         >
-          <ChevronLeft className="w-5 h-5" />
+          <ChevronRight className="w-5 h-5" />
         </button>
       </div>
     )
   }
 
   return (
-    <div className="fixed right-0 top-0 h-full w-[480px] bg-background border-l border-border shadow-2xl z-40 flex flex-col">
+    <div className="fixed left-0 top-0 h-full w-[480px] bg-background border-r border-border shadow-2xl z-40 flex flex-col">
       {/* Header */}
       <div className="flex items-center justify-between p-4 border-b border-border">
         <div className="flex items-center gap-3 flex-1">
@@ -93,7 +98,7 @@ export function ArtifactSidebar({
             onClick={onToggleCollapse}
             className="hover:bg-accent rounded-lg p-1.5 transition-colors"
           >
-            <ChevronRight className="w-5 h-5" />
+            <ChevronLeft className="w-5 h-5" />
           </button>
 
           {/* Version Dropdown */}

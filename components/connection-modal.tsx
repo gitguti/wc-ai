@@ -5,7 +5,7 @@ import { Hash, FileText, X } from "lucide-react"
 
 interface ConnectionModalProps {
   onConnect: (hash: string, hierarchyContext?: string) => void
-  onCreateNew: (type: string, title: string, description: string) => void
+  onCreateNew: (type: string, title: string, description: string, hierarchyHandler?: string) => void
   onClose?: () => void
 }
 
@@ -16,6 +16,7 @@ export function ConnectionModal({ onConnect, onCreateNew, onClose }: ConnectionM
   const [textType, setTextType] = useState("requirement")
   const [title, setTitle] = useState("")
   const [description, setDescription] = useState("")
+  const [hierarchyHandler, setHierarchyHandler] = useState("")
 
   const handleConnect = () => {
     if (hash.trim()) {
@@ -25,7 +26,7 @@ export function ConnectionModal({ onConnect, onCreateNew, onClose }: ConnectionM
 
   const handleCreate = () => {
     if (title.trim() && description.trim()) {
-      onCreateNew(textType, title, description)
+      onCreateNew(textType, title, description, hierarchyHandler || undefined)
     }
   }
 
@@ -44,9 +45,9 @@ export function ConnectionModal({ onConnect, onCreateNew, onClose }: ConnectionM
         {mode === "select" && (
           <div className="space-y-6">
             <div>
-              <h2 className="text-2xl font-bold text-foreground mb-2">Get Started</h2>
+              <h2 className="text-2xl font-bold text-foreground mb-2">Hello! How can I help you today?</h2>
               <p className="text-muted-foreground">
-                Connect an existing text or create a new one to begin improving your technical content.
+                Start with an existing text or create one from scratch to begin improving your technical content.
               </p>
             </div>
 
@@ -194,6 +195,22 @@ export function ConnectionModal({ onConnect, onCreateNew, onClose }: ConnectionM
                   rows={8}
                   className="w-full px-4 py-3 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500/50 resize-none"
                 />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-foreground mb-2">
+                  Hierarchy Context (Optional)
+                </label>
+                <input
+                  type="text"
+                  value={hierarchyHandler}
+                  onChange={(e) => setHierarchyHandler(e.target.value)}
+                  placeholder="e.g., product-a/module-b"
+                  className="w-full px-4 py-3 bg-background border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500/50"
+                />
+                <p className="text-xs text-muted-foreground mt-1.5">
+                  Optionally specify where this text belongs in your Product Structure
+                </p>
               </div>
             </div>
 

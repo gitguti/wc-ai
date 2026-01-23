@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { BookOpen, GitBranch, Lightbulb, MessageSquare, Sparkles, RefreshCw, Search } from "lucide-react"
+import { BookOpen, GitBranch, Lightbulb, MessageSquare, Sparkles, RefreshCw, Search, Hash, FileText, ChevronRight } from "lucide-react"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { ActionCard } from "@/components/action-card"
 import { ChatMessage, UserMessage } from "@/components/chat-message"
@@ -47,7 +47,8 @@ interface TextDocument {
 
 export default function HomePage() {
   // Connection state
-  const [showConnectionModal, setShowConnectionModal] = useState(true)
+  const [showConnectionModal, setShowConnectionModal] = useState(false)
+  const [showLanding, setShowLanding] = useState(true)
   const [hasTextLoaded, setHasTextLoaded] = useState(false)
 
   // Document state
@@ -89,10 +90,11 @@ export default function HomePage() {
     setCurrentVersion(1)
     setHasTextLoaded(true)
     setShowConnectionModal(false)
+    setShowLanding(false)
   }
 
   // Handle create new document
-  const handleCreateNew = (type: string, title: string, description: string) => {
+  const handleCreateNew = (type: string, title: string, description: string, hierarchyHandler?: string) => {
     const mockDocument: TextDocument = {
       content: description,
       metadata: {
@@ -100,7 +102,11 @@ export default function HomePage() {
         createdDate: new Date().toISOString().split('T')[0],
         lastModified: new Date().toISOString().split('T')[0],
         type: type
-      }
+      },
+      hierarchy: hierarchyHandler ? {
+        path: hierarchyHandler.replace(/-/g, " > ").replace(/\//g, " > "),
+        level: "Custom"
+      } : undefined
     }
 
     setCurrentDocument(mockDocument)
@@ -113,6 +119,7 @@ export default function HomePage() {
     setCurrentVersion(1)
     setHasTextLoaded(true)
     setShowConnectionModal(false)
+    setShowLanding(false)
   }
 
   // Handle save new version
@@ -163,7 +170,8 @@ export default function HomePage() {
 
   // Handle new session
   const handleNewSession = () => {
-    setShowConnectionModal(true)
+    setShowConnectionModal(false)
+    setShowLanding(true)
     setHasTextLoaded(false)
     setCurrentDocument(null)
     setVersions([])
@@ -331,11 +339,98 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen bg-background">
+      {/* Landing Page */}
+      {showLanding && !hasTextLoaded && (
+        <div className="container mx-auto px-4 py-16 max-w-5xl">
+          <div className="text-center mb-16">
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary/10 mb-6">
+              <Sparkles className="w-8 h-8 text-primary" />
+            </div>
+            <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
+              Improve Your Technical Writing with AI
+            </h1>
+            <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
+              WriteFlow AI helps you enhance technical requirements, specifications, and documentation with precise metrics, clearer language, and better structure.
+            </p>
+          </div>
+
+          <div className="grid md:grid-cols-2 gap-6 mb-12">
+            <div className="p-8 rounded-2xl border border-border bg-card hover:border-orange-500/50 transition-all">
+              <div className="w-12 h-12 rounded-xl bg-orange-500/10 flex items-center justify-center mb-4">
+                <Hash className="w-6 h-6 text-orange-500" />
+              </div>
+              <h3 className="text-xl font-semibold text-foreground mb-3">Connect Existing Text</h3>
+              <p className="text-muted-foreground mb-6">
+                Fetch a text from your Product Structure Information Model using its hash identifier. Maintain context and hierarchy while improving your content.
+              </p>
+              <ul className="space-y-2 text-sm text-muted-foreground">
+                <li className="flex items-start gap-2">
+                  <span className="text-orange-500 mt-0.5">✓</span>
+                  <span>Access existing requirements and specs</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-orange-500 mt-0.5">✓</span>
+                  <span>Preserve hierarchy and metadata</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-orange-500 mt-0.5">✓</span>
+                  <span>Track versions and changes</span>
+                </li>
+              </ul>
+            </div>
+
+            <div className="p-8 rounded-2xl border border-border bg-card hover:border-orange-500/50 transition-all">
+              <div className="w-12 h-12 rounded-xl bg-orange-500/10 flex items-center justify-center mb-4">
+                <FileText className="w-6 h-6 text-orange-500" />
+              </div>
+              <h3 className="text-xl font-semibold text-foreground mb-3">Create from Scratch</h3>
+              <p className="text-muted-foreground mb-6">
+                Start with a new document and get AI-powered suggestions to improve clarity, add specific metrics, and enhance technical accuracy.
+              </p>
+              <ul className="space-y-2 text-sm text-muted-foreground">
+                <li className="flex items-start gap-2">
+                  <span className="text-orange-500 mt-0.5">✓</span>
+                  <span>Write or paste your content</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-orange-500 mt-0.5">✓</span>
+                  <span>Get instant improvement suggestions</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="text-orange-500 mt-0.5">✓</span>
+                  <span>See corrections with explanations</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="text-center">
+            <button
+              onClick={() => {
+                setShowLanding(false)
+                setShowConnectionModal(true)
+              }}
+              className="inline-flex items-center gap-2 px-8 py-4 bg-orange-500 text-white font-semibold rounded-xl hover:bg-orange-600 transition-colors text-lg shadow-lg hover:shadow-xl"
+            >
+              Get Started
+              <ChevronRight className="w-5 h-5" />
+            </button>
+            <p className="text-sm text-muted-foreground mt-4">
+              No setup required • Start improving immediately
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* Connection Modal */}
-      {showConnectionModal && (
+      {showConnectionModal && !hasTextLoaded && (
         <ConnectionModal
           onConnect={handleConnect}
           onCreateNew={handleCreateNew}
+          onClose={() => {
+            setShowConnectionModal(false)
+            setShowLanding(true)
+          }}
         />
       )}
 
@@ -385,7 +480,7 @@ export default function HomePage() {
       {/* Main Content */}
       <main
         className={`container mx-auto px-4 py-8 transition-all duration-300 ${
-          hasTextLoaded && !isSidebarCollapsed ? "mr-[480px]" : ""
+          hasTextLoaded && !isSidebarCollapsed ? "ml-[480px]" : ""
         } max-w-4xl`}
       >
         {hasTextLoaded && (
@@ -458,8 +553,8 @@ export default function HomePage() {
 
             {/* Chat Input - Fixed at bottom */}
             <div
-              className={`fixed bottom-0 left-0 bg-background/95 backdrop-blur-sm border-t border-border/50 py-4 transition-all duration-300 ${
-                hasTextLoaded && !isSidebarCollapsed ? "right-[480px]" : "right-0"
+              className={`fixed bottom-0 right-0 bg-background/95 backdrop-blur-sm border-t border-border/50 py-4 transition-all duration-300 ${
+                hasTextLoaded && !isSidebarCollapsed ? "left-[480px]" : "left-0"
               }`}
             >
               <div className="container mx-auto px-4 max-w-4xl">
