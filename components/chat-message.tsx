@@ -87,9 +87,9 @@ function OutputMessage({
   return (
     <div className="py-4">
       {/* Output Card - prominent with elevated styling */}
-      <div className="bg-accent/30 border border-border/60 rounded-2xl p-6 shadow-md backdrop-blur-sm">
-        {/* Header label with better hierarchy */}
-        <p className="text-[11px] font-bold text-primary uppercase tracking-[0.1em] mb-4 select-none">
+      <div className="bg-muted/40 border border-border/60 rounded-2xl p-6 shadow-md">
+        {/* Header label with better hierarchy - orange title */}
+        <p className="text-[11px] font-bold text-orange-500 uppercase tracking-[0.1em] mb-4 select-none">
           {title}
         </p>
 

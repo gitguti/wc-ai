@@ -245,37 +245,48 @@ export default function HomePage() {
                 iconColor="purple"
               />
             </div>
+
+            {/* Chat Input - Below action cards in initial state */}
+            <ChatInput
+              onSend={handleSendMessage}
+              placeholder="Ask or search for anything..."
+              disabled={isProcessing}
+            />
           </>
         )}
 
         {/* Conversation State: Messages */}
         {hasStartedConversation && (
-          <div className="space-y-1 mb-6">
-            {messages.map((message) =>
-              message.role === "user" ? (
-                <UserMessage key={message.id} content={message.content} />
-              ) : (
-                <ChatMessage
-                  key={message.id}
-                  type={message.type || "conversation"}
-                  content={message.content}
-                  corrections={message.corrections}
-                  sources={message.sources}
-                  isComplete={message.isComplete}
-                />
-              )
-            )}
-          </div>
-        )}
+          <>
+            <div className="space-y-1 mb-28">
+              {messages.map((message) =>
+                message.role === "user" ? (
+                  <UserMessage key={message.id} content={message.content} />
+                ) : (
+                  <ChatMessage
+                    key={message.id}
+                    type={message.type || "conversation"}
+                    content={message.content}
+                    corrections={message.corrections}
+                    sources={message.sources}
+                    isComplete={message.isComplete}
+                  />
+                )
+              )}
+            </div>
 
-        {/* Chat Input - Always visible */}
-        <div className="sticky bottom-4">
-          <ChatInput
-            onSend={handleSendMessage}
-            placeholder="Ask or search for anything..."
-            disabled={isProcessing}
-          />
-        </div>
+            {/* Chat Input - Fixed at bottom during conversation */}
+            <div className="fixed bottom-0 left-0 right-0 bg-background/95 backdrop-blur-sm border-t border-border/50 py-4">
+              <div className="container mx-auto px-4 max-w-4xl">
+                <ChatInput
+                  onSend={handleSendMessage}
+                  placeholder="Ask or search for anything..."
+                  disabled={isProcessing}
+                />
+              </div>
+            </div>
+          </>
+        )}
       </main>
     </div>
   )
