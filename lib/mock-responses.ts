@@ -3,7 +3,42 @@
  * These examples show how to structure data for each message type
  */
 
-import type { Message } from "@/app/page"
+interface Correction {
+  original: string
+  corrected: string
+  reason: string
+}
+
+interface Source {
+  title: string
+  url?: string
+}
+
+interface Requirement {
+  title: string
+  description: string
+  handle: string
+  similarity?: number
+}
+
+interface RequirementItem {
+  title: string
+  handle: string
+  description: string
+  similarity?: number
+}
+
+interface Message {
+  id: string
+  role: "user" | "assistant"
+  type?: "thinking" | "conversation" | "output" | "align-requirements" | "fetch-requirements" | "ask-wiki"
+  content: string
+  corrections?: Correction[]
+  sources?: Source[]
+  requirements?: Requirement[]
+  items?: RequirementItem[]
+  isComplete?: boolean
+}
 
 // Example: IMPROVE response (existing type: "output")
 export const improveResponse: Message = {

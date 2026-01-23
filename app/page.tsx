@@ -14,10 +14,12 @@ type ActionType = "improve" | "align" | "fetch-similar" | "ask-wiki" | null
 interface Message {
   id: string
   role: "user" | "assistant"
-  type?: "thinking" | "conversation" | "output"
+  type?: "thinking" | "conversation" | "output" | "align-requirements" | "fetch-requirements" | "ask-wiki"
   content: string
   corrections?: { original: string; corrected: string; reason: string }[]
   sources?: { title: string; url?: string }[]
+  requirements?: { title: string; description: string; handle: string; similarity?: number }[]
+  items?: { title: string; handle: string; description: string; similarity?: number }[]
   isComplete?: boolean
 }
 
@@ -172,6 +174,148 @@ export default function HomePage() {
     }
   }
 
+  // Response generators for each action type
+  const generateImproveResponse = (): Message => ({
+    id: (Date.now() + 3).toString(),
+    role: "assistant",
+    type: "output",
+    content: "The system is architected for horizontal scalability, supporting up to 50,000 concurrent WebSocket connections per node. By implementing a distributed Redis backplane, latency for cross-node messaging remains sub-10ms at the 99th percentile. Auto-scaling policies trigger at 70% CPU utilization, provisioning new instances within 45 seconds. Database read replicas handle up to 100,000 queries per second, with automatic failover completing in under 30 seconds. Load balancing uses consistent hashing to ensure session affinity while maintaining even distribution across the cluster.",
+    corrections: [
+      {
+        original: "scales horizontally",
+        corrected: "supporting up to 50,000 concurrent WebSocket connections per node",
+        reason: "Added specific metrics for concrete scalability numbers"
+      },
+      {
+        original: "minimal latency",
+        corrected: "sub-10ms at the 99th percentile",
+        reason: "Replaced vague term with precise performance metric"
+      },
+      {
+        original: "quick auto-scaling",
+        corrected: "provisioning new instances within 45 seconds",
+        reason: "Specified exact timing for auto-scaling response"
+      }
+    ],
+    sources: [
+      {
+        title: "Redis Performance Best Practices",
+        url: "https://redis.io/docs/management/optimization/"
+      },
+      {
+        title: "WebSocket Scalability Patterns",
+        url: "https://socket.io/docs/v4/performance-tuning/"
+      }
+    ]
+  })
+
+  const generateAlignResponse = (): Message => ({
+    id: (Date.now() + 3).toString(),
+    role: "assistant",
+    type: "align-requirements",
+    content: "I found 5 requirements in the system that align with your scalability statement. They're sorted by similarity, from most to least similar.",
+    requirements: [
+      {
+        title: "High Availability Infrastructure",
+        description: "The system must support automatic failover and maintain 99.99% uptime across distributed nodes.",
+        handle: "REQ-INFRA-HA-001",
+        similarity: 0.95
+      },
+      {
+        title: "Concurrent Connection Management",
+        description: "Must handle at least 50,000 simultaneous WebSocket connections per node with proper resource pooling.",
+        handle: "REQ-CONN-WSS-002",
+        similarity: 0.88
+      },
+      {
+        title: "Auto-scaling Policies",
+        description: "Implement automatic resource provisioning based on CPU utilization thresholds and response time metrics.",
+        handle: "REQ-AUTO-SCALE-003",
+        similarity: 0.82
+      },
+      {
+        title: "Database Query Performance",
+        description: "Read replicas must handle 100,000+ queries per second with sub-100ms latency.",
+        handle: "REQ-DB-PERF-004",
+        similarity: 0.75
+      },
+      {
+        title: "Load Balancing Strategy",
+        description: "Implement consistent hashing for session affinity while maintaining even load distribution.",
+        handle: "REQ-LB-SESSION-005",
+        similarity: 0.68
+      }
+    ],
+    sources: [
+      { title: "Architecture Requirements Document", url: "https://example.com/arch-doc" }
+    ]
+  })
+
+  const generateFetchResponse = (): Message => ({
+    id: (Date.now() + 3).toString(),
+    role: "assistant",
+    type: "fetch-requirements",
+    content: "Found 4 similar requirements in the requirements database. Here are the closest matches based on semantic similarity:",
+    items: [
+      {
+        title: "Distributed System Scalability",
+        handle: "SYS-DIST-SCALE-001",
+        description: "A system must be able to scale horizontally across multiple servers, handling increased load without degradation in performance. Each server node should be able to independently process requests and share state through a distributed cache.",
+        similarity: 0.93
+      },
+      {
+        title: "Real-time Data Processing Pipeline",
+        handle: "DATA-PIPE-RT-002",
+        description: "Process incoming data streams in real-time with latency under 100ms. Support parallel processing across multiple worker nodes and automatic rebalancing when nodes fail.",
+        similarity: 0.87
+      },
+      {
+        title: "API Gateway Concurrent Connections",
+        handle: "API-GW-CONN-003",
+        description: "The API gateway must support handling 10,000+ concurrent HTTP/2 connections with automatic load balancing across backend services.",
+        similarity: 0.81
+      },
+      {
+        title: "Database Replication and Failover",
+        handle: "DB-REPL-FAIL-004",
+        description: "Implement master-replica database replication with automatic failover, ensuring zero data loss and minimal downtime during node failures.",
+        similarity: 0.76
+      }
+    ],
+    sources: [
+      { title: "Requirements Database", url: "https://example.com/requirements-db" }
+    ]
+  })
+
+  const generateWikiResponse = (): Message => ({
+    id: (Date.now() + 3).toString(),
+    role: "assistant",
+    type: "ask-wiki",
+    content: "According to CarWeaver best practices, [horizontal scaling](https://wiki.carweaver.com/scalability) is the preferred approach for handling increased load. The wiki recommends using [Redis distributed caching](https://wiki.carweaver.com/redis-patterns) to ensure [sub-10ms latency](https://wiki.carweaver.com/performance-targets) across nodes. For database scaling, implement [read replicas](https://wiki.carweaver.com/db-replication) with [automatic failover](https://wiki.carweaver.com/db-failover) mechanisms. The standard approach uses [consistent hashing](https://wiki.carweaver.com/load-balancing) for load distribution while maintaining [session affinity](https://wiki.carweaver.com/session-management).",
+    sources: [
+      {
+        title: "Scalability Patterns",
+        url: "https://wiki.carweaver.com/scalability"
+      },
+      {
+        title: "Redis Caching Best Practices",
+        url: "https://wiki.carweaver.com/redis-patterns"
+      },
+      {
+        title: "Performance Targets and SLAs",
+        url: "https://wiki.carweaver.com/performance-targets"
+      },
+      {
+        title: "Database Replication Strategy",
+        url: "https://wiki.carweaver.com/db-replication"
+      },
+      {
+        title: "Failover Mechanisms",
+        url: "https://wiki.carweaver.com/db-failover"
+      }
+    ]
+  })
+
   // Handle new session
   const handleNewSession = () => {
     setShowConnectionModal(false)
@@ -203,11 +347,11 @@ export default function HomePage() {
         content: actionMessages[action],
       }
       setMessages([userMessage])
-      simulateAIResponse()
+      simulateAIResponse(action)
     }
   }
 
-  const simulateAIResponse = () => {
+  const simulateAIResponse = (actionType: ActionType = activeAction) => {
     setIsProcessing(true)
 
     setTimeout(() => {
@@ -227,50 +371,45 @@ export default function HomePage() {
               : m
           )
         )
+
+        // Determine conversation message based on action
+        const conversationContent: Record<NonNullable<ActionType>, string> = {
+          improve: "I've analyzed your System Scalability section and identified several areas for improvement. The current version is verbose and missing concrete metrics that stakeholders need. Here's a revised version with specific performance data and clearer technical language.",
+          align: "I'm comparing your text against existing requirements in the system. I found several requirements that align with your statement about scalability.",
+          "fetch-similar": "I'm searching the requirements database for similar items. Found several entries that match the scalability concepts in your text.",
+          "ask-wiki": "Let me fetch relevant information from the CarWeaver Wiki about best practices for system scalability and related patterns."
+        }
+
         const responseMessage: Message = {
           id: (Date.now() + 2).toString(),
           role: "assistant",
           type: "conversation",
-          content: "I've analyzed your System Scalability section and identified several areas for improvement. The current version is verbose and missing concrete metrics that stakeholders need. Here's a revised version with specific performance data and clearer technical language.",
+          content: conversationContent[actionType || "improve"],
         }
         setMessages((prev) => [...prev, responseMessage])
 
-        // Add output message after conversation
+        // Add the appropriate response type after conversation
         setTimeout(() => {
-          const outputMessage: Message = {
-            id: (Date.now() + 3).toString(),
-            role: "assistant",
-            type: "output",
-            content: "The system is architected for horizontal scalability, supporting up to 50,000 concurrent WebSocket connections per node. By implementing a distributed Redis backplane, latency for cross-node messaging remains sub-10ms at the 99th percentile. Auto-scaling policies trigger at 70% CPU utilization, provisioning new instances within 45 seconds. Database read replicas handle up to 100,000 queries per second, with automatic failover completing in under 30 seconds. Load balancing uses consistent hashing to ensure session affinity while maintaining even distribution across the cluster.",
-            corrections: [
-              {
-                original: "scales horizontally",
-                corrected: "supporting up to 50,000 concurrent WebSocket connections per node",
-                reason: "Added specific metrics for concrete scalability numbers"
-              },
-              {
-                original: "minimal latency",
-                corrected: "sub-10ms at the 99th percentile",
-                reason: "Replaced vague term with precise performance metric"
-              },
-              {
-                original: "quick auto-scaling",
-                corrected: "provisioning new instances within 45 seconds",
-                reason: "Specified exact timing for auto-scaling response"
-              }
-            ],
-            sources: [
-              {
-                title: "Redis Performance Best Practices",
-                url: "https://redis.io/docs/management/optimization/"
-              },
-              {
-                title: "WebSocket Scalability Patterns",
-                url: "https://socket.io/docs/v4/performance-tuning/"
-              }
-            ]
+          let resultMessage: Message
+
+          switch (actionType) {
+            case "improve":
+              resultMessage = generateImproveResponse()
+              break
+            case "align":
+              resultMessage = generateAlignResponse()
+              break
+            case "fetch-similar":
+              resultMessage = generateFetchResponse()
+              break
+            case "ask-wiki":
+              resultMessage = generateWikiResponse()
+              break
+            default:
+              resultMessage = generateImproveResponse()
           }
-          setMessages((prev) => [...prev, outputMessage])
+
+          setMessages((prev) => [...prev, resultMessage])
           setIsProcessing(false)
         }, 1000)
       }, 2000)
@@ -375,7 +514,6 @@ export default function HomePage() {
                 }}
                 className="inline-flex items-center gap-2 px-6 py-3 bg-orange-500 text-white font-semibold rounded-lg hover:bg-orange-600 transition-colors shadow-md hover:shadow-lg"
               >
-                <Hash className="w-5 h-5" />
                 Fetch existing
               </button>
 
@@ -388,7 +526,6 @@ export default function HomePage() {
                 }}
                 className="inline-flex items-center gap-2 px-6 py-3 border-2 border-border text-foreground font-semibold rounded-lg hover:border-orange-500 transition-colors"
               >
-                <FileText className="w-5 h-5" />
                 Create from Scratch
               </button>
             </div>
@@ -541,6 +678,8 @@ export default function HomePage() {
                               content={message.content}
                               corrections={message.corrections}
                               sources={message.sources}
+                              requirements={message.requirements}
+                              items={message.items}
                               isComplete={message.isComplete}
                             />
                           )

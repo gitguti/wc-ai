@@ -325,32 +325,27 @@ function AskWikiMessage({
           })}
         </div>
 
-        {/* Sources section */}
+        {/* Sources section - same inline style as other outputs */}
         {sources && sources.length > 0 && (
-          <div className="mt-6 pt-5 border-t border-border/50">
-            <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-[0.1em] mb-3 select-none">
-              Sources
-            </p>
-            <div className="space-y-2">
-              {sources.map((source, index) => (
+          <div className="mt-5 pt-5 border-t border-border/50">
+            <div className="flex flex-wrap items-center gap-2">
+              {sources.slice(0, 3).map((source, index) => (
                 <a
                   key={index}
                   href={source.url || "#"}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2 px-3 py-2 bg-background/40 border border-border/50 rounded-lg hover:border-green-500/40 hover:bg-background/60 transition-all duration-200 group"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 text-[12px] text-muted-foreground hover:text-foreground bg-background/50 border border-border/60 rounded-md hover:border-green-500/40 hover:shadow-sm transition-all duration-200"
                 >
-                  <ExternalLink className="w-3.5 h-3.5 text-muted-foreground group-hover:text-green-500 transition-colors flex-shrink-0" />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-foreground truncate group-hover:text-green-600 transition-colors">
-                      {source.title}
-                    </p>
-                    {source.url && (
-                      <p className="text-xs text-muted-foreground/60 truncate">{source.url}</p>
-                    )}
-                  </div>
+                  <ExternalLink className="w-3 h-3" />
+                  <span className="font-medium">{source.title}</span>
                 </a>
               ))}
+              {sources.length > 3 && (
+                <span className="text-[12px] text-muted-foreground/60 font-medium">
+                  +{sources.length - 3} more
+                </span>
+              )}
             </div>
           </div>
         )}
