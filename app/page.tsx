@@ -8,7 +8,6 @@ import { ChatMessage, UserMessage } from "@/components/chat-message"
 import { ChatInput } from "@/components/chat-input"
 import { ConnectionModal } from "@/components/connection-modal"
 import { ArtifactSidebar } from "@/components/artifact-sidebar"
-import { ChatSkeleton } from "@/components/chat-skeleton"
 
 type ActionType = "improve" | "align" | "fetch-similar" | "ask-wiki" | null
 
@@ -50,7 +49,6 @@ export default function HomePage() {
   // Connection state
   const [showConnectionModal, setShowConnectionModal] = useState(false)
   const [showLanding, setShowLanding] = useState(true)
-  const [showSkeleton, setShowSkeleton] = useState(false)
   const [hasTextLoaded, setHasTextLoaded] = useState(false)
 
   // Document state
@@ -92,7 +90,6 @@ export default function HomePage() {
     setCurrentVersion(1)
     setHasTextLoaded(true)
     setShowConnectionModal(false)
-    setShowSkeleton(false)
     setShowLanding(false)
   }
 
@@ -122,7 +119,6 @@ export default function HomePage() {
     setCurrentVersion(1)
     setHasTextLoaded(true)
     setShowConnectionModal(false)
-    setShowSkeleton(false)
     setShowLanding(false)
   }
 
@@ -175,7 +171,6 @@ export default function HomePage() {
   // Handle new session
   const handleNewSession = () => {
     setShowConnectionModal(false)
-    setShowSkeleton(false)
     setShowLanding(true)
     setHasTextLoaded(false)
     setCurrentDocument(null)
@@ -402,47 +397,29 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="text-center mb-8">
-            <p className="text-lg font-medium text-foreground mb-6">
-              To get started, choose how you'd like to begin:
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-2 gap-6 max-w-3xl mx-auto mb-12">
+          <div className="flex justify-center gap-4">
             {/* Primary Button - Fetch Existing */}
             <button
               onClick={() => {
                 setShowLanding(false)
-                setShowSkeleton(true)
                 setShowConnectionModal(true)
               }}
-              className="group p-8 rounded-2xl bg-orange-500 hover:bg-orange-600 transition-all text-left shadow-lg hover:shadow-xl"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-orange-500 text-white font-semibold rounded-lg hover:bg-orange-600 transition-colors shadow-md hover:shadow-lg"
             >
-              <div className="w-12 h-12 rounded-xl bg-white/20 flex items-center justify-center mb-4 group-hover:bg-white/30 transition-colors">
-                <Hash className="w-6 h-6 text-white" />
-              </div>
-              <h3 className="text-xl font-semibold text-white mb-2">Fetch Existing Text</h3>
-              <p className="text-white/80 text-sm">
-                Connect to a text from your Product Structure using its hash identifier.
-              </p>
+              <Hash className="w-5 h-5" />
+              Fetch Existing Text
             </button>
 
             {/* Outlined Button - Create from Scratch */}
             <button
               onClick={() => {
                 setShowLanding(false)
-                setShowSkeleton(true)
                 setShowConnectionModal(true)
               }}
-              className="group p-8 rounded-2xl border-2 border-border bg-transparent hover:border-orange-500/50 hover:bg-accent/30 transition-all text-left"
+              className="inline-flex items-center gap-2 px-6 py-3 border-2 border-border text-foreground font-semibold rounded-lg hover:border-orange-500/50 hover:bg-accent transition-colors"
             >
-              <div className="w-12 h-12 rounded-xl bg-orange-500/10 flex items-center justify-center mb-4 group-hover:bg-orange-500/20 transition-colors">
-                <FileText className="w-6 h-6 text-orange-500" />
-              </div>
-              <h3 className="text-xl font-semibold text-foreground mb-2">Create from Scratch</h3>
-              <p className="text-muted-foreground text-sm">
-                Start with new content and get AI-powered improvement suggestions.
-              </p>
+              <FileText className="w-5 h-5" />
+              Create from Scratch
             </button>
           </div>
 
@@ -454,20 +431,22 @@ export default function HomePage() {
         </div>
       )}
 
-      {/* Chat Skeleton */}
-      {showSkeleton && !hasTextLoaded && <ChatSkeleton />}
-
-      {/* Connection Modal */}
+      {/* Connection Modal with Overlay */}
       {showConnectionModal && !hasTextLoaded && (
-        <ConnectionModal
-          onConnect={handleConnect}
-          onCreateNew={handleCreateNew}
-          onClose={() => {
-            setShowConnectionModal(false)
-            setShowSkeleton(false)
-            setShowLanding(true)
-          }}
-        />
+        <>
+          {/* Blurred Overlay */}
+          <div className="fixed inset-0 bg-background/60 backdrop-blur-md z-40" />
+
+          {/* Modal */}
+          <ConnectionModal
+            onConnect={handleConnect}
+            onCreateNew={handleCreateNew}
+            onClose={() => {
+              setShowConnectionModal(false)
+              setShowLanding(true)
+            }}
+          />
+        </>
       )}
 
       {/* Artifact Sidebar */}
@@ -487,123 +466,127 @@ export default function HomePage() {
       )}
 
       {/* Header */}
-      <header className="sticky top-0 z-50 border-b border-border/50 bg-background/95 backdrop-blur-sm">
-        <div className="container mx-auto flex items-center justify-between px-4 py-3">
-          <div className="flex items-center gap-2.5">
-            <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center">
-              <Sparkles className="h-4 w-4 text-primary-foreground" />
+      {!showLanding && (
+        <header className="sticky top-0 z-50 border-b border-border/50 bg-background/95 backdrop-blur-sm">
+          <div className="container mx-auto flex items-center justify-between px-4 py-3">
+            <div className="flex items-center gap-2.5">
+              <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center">
+                <Sparkles className="h-4 w-4 text-primary-foreground" />
+              </div>
+              <span className="font-semibold text-lg">WriteFlow AI</span>
             </div>
-            <span className="font-semibold text-lg">WriteFlow AI</span>
-          </div>
-          <div className="flex items-center gap-3">
-            {hasTextLoaded && (
-              <button
-                onClick={handleNewSession}
-                className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-accent rounded-lg transition-colors"
-              >
-                <RefreshCw className="w-4 h-4" />
-                New Session
-              </button>
-            )}
-            <ThemeToggle />
-            <div className="h-8 w-8 rounded-full bg-foreground text-background flex items-center justify-center text-xs font-semibold">
-              J
+            <div className="flex items-center gap-3">
+              {hasTextLoaded && (
+                <button
+                  onClick={handleNewSession}
+                  className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-accent rounded-lg transition-colors"
+                >
+                  <RefreshCw className="w-4 h-4" />
+                  New Session
+                </button>
+              )}
+              <ThemeToggle />
+              <div className="h-8 w-8 rounded-full bg-foreground text-background flex items-center justify-center text-xs font-semibold">
+                J
+              </div>
             </div>
           </div>
-        </div>
-      </header>
+        </header>
+      )}
 
       {/* Main Content */}
-      <main
-        className={`container mx-auto px-4 py-8 transition-all duration-300 ${
-          hasTextLoaded && !isSidebarCollapsed ? "ml-[480px]" : ""
-        } max-w-4xl`}
-      >
-        {hasTextLoaded && (
-          <>
-            {/* Greeting */}
-            <div className="mb-8">
-              <h1 className="text-2xl font-bold text-foreground mb-2">
-                You might find these prompts useful
-              </h1>
-              <p className="text-sm text-muted-foreground">
-                Select a prompt to get started, or type your own message below.
-              </p>
-            </div>
-
-            {/* Action Prompt Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-8">
-              <ActionCard
-                icon={Lightbulb}
-                title="Improve Requirement"
-                description="Enhance with specific metrics and clearer language."
-                onClick={() => handleActionClick("improve")}
-                isActive={activeAction === "improve"}
-                iconColor="orange"
-              />
-              <ActionCard
-                icon={GitBranch}
-                title="Align with Relevant Requirements"
-                description="Check consistency with related requirements."
-                onClick={() => handleActionClick("align")}
-                isActive={activeAction === "align"}
-                iconColor="blue"
-              />
-              <ActionCard
-                icon={Search}
-                title="Fetch Similar Requirements"
-                description="Find similar requirements in the database."
-                onClick={() => handleActionClick("fetch-similar")}
-                isActive={activeAction === "fetch-similar"}
-                iconColor="purple"
-              />
-              <ActionCard
-                icon={MessageSquare}
-                title="Ask CarWeaver Wiki"
-                description="Query best practices from the wiki."
-                onClick={() => handleActionClick("ask-wiki")}
-                isActive={activeAction === "ask-wiki"}
-                iconColor="green"
-              />
-            </div>
-
-            {/* Messages */}
-            {messages.length > 0 && (
-              <div className="space-y-1 mb-28">
-                {messages.map((message) =>
-                  message.role === "user" ? (
-                    <UserMessage key={message.id} content={message.content} />
-                  ) : (
-                    <ChatMessage
-                      key={message.id}
-                      type={message.type || "conversation"}
-                      content={message.content}
-                      corrections={message.corrections}
-                      sources={message.sources}
-                      isComplete={message.isComplete}
-                    />
-                  )
-                )}
+      {!showLanding && (
+        <main
+          className={`container mx-auto px-4 py-8 transition-all duration-300 ${
+            hasTextLoaded && !isSidebarCollapsed ? "ml-[480px]" : ""
+          } max-w-4xl min-h-screen`}
+        >
+          {hasTextLoaded && (
+            <>
+              {/* Greeting */}
+              <div className="mb-8">
+                <h1 className="text-2xl font-bold text-foreground mb-2">
+                  You might find these prompts useful
+                </h1>
+                <p className="text-sm text-muted-foreground">
+                  Select a prompt to get started, or type your own message below.
+                </p>
               </div>
-            )}
 
-            {/* Chat Input - Fixed at bottom */}
-            <div
-              className={`fixed bottom-0 right-0 bg-background/95 backdrop-blur-sm border-t border-border/50 py-4 transition-all duration-300 ${
-                hasTextLoaded && !isSidebarCollapsed ? "left-[480px]" : "left-0"
-              }`}
-            >
-              <div className="container mx-auto px-4 max-w-4xl">
-                <ChatInput
-                  onSend={handleSendMessage}
-                  placeholder="Ask or search for anything..."
-                  disabled={isProcessing}
+              {/* Action Prompt Cards */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-8">
+                <ActionCard
+                  icon={Lightbulb}
+                  title="Improve Requirement"
+                  description="Enhance with specific metrics and clearer language."
+                  onClick={() => handleActionClick("improve")}
+                  isActive={activeAction === "improve"}
+                  iconColor="orange"
+                />
+                <ActionCard
+                  icon={GitBranch}
+                  title="Align with Relevant Requirements"
+                  description="Check consistency with related requirements."
+                  onClick={() => handleActionClick("align")}
+                  isActive={activeAction === "align"}
+                  iconColor="blue"
+                />
+                <ActionCard
+                  icon={Search}
+                  title="Fetch Similar Requirements"
+                  description="Find similar requirements in the database."
+                  onClick={() => handleActionClick("fetch-similar")}
+                  isActive={activeAction === "fetch-similar"}
+                  iconColor="purple"
+                />
+                <ActionCard
+                  icon={MessageSquare}
+                  title="Ask CarWeaver Wiki"
+                  description="Query best practices from the wiki."
+                  onClick={() => handleActionClick("ask-wiki")}
+                  isActive={activeAction === "ask-wiki"}
+                  iconColor="green"
                 />
               </div>
-            </div>
-          </>
-        )}
-      </main>
+
+              {/* Messages */}
+              {messages.length > 0 && (
+                <div className="space-y-1 mb-28">
+                  {messages.map((message) =>
+                    message.role === "user" ? (
+                      <UserMessage key={message.id} content={message.content} />
+                    ) : (
+                      <ChatMessage
+                        key={message.id}
+                        type={message.type || "conversation"}
+                        content={message.content}
+                        corrections={message.corrections}
+                        sources={message.sources}
+                        isComplete={message.isComplete}
+                      />
+                    )
+                  )}
+                </div>
+              )}
+
+              {/* Chat Input - Fixed at bottom */}
+              <div
+                className={`fixed bottom-0 right-0 bg-background/95 backdrop-blur-sm border-t border-border/50 py-4 transition-all duration-300 ${
+                  hasTextLoaded && !isSidebarCollapsed ? "left-[480px]" : "left-0"
+                }`}
+              >
+                <div className="container mx-auto px-4 max-w-4xl">
+                  <ChatInput
+                    onSend={handleSendMessage}
+                    placeholder="Ask or search for anything..."
+                    disabled={isProcessing}
+                  />
+                </div>
+              </div>
+            </>
+          )}
+        </main>
+      )}
     </div>
   )
 }
