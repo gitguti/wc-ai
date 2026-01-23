@@ -50,6 +50,8 @@ export default function HomePage() {
   const [showConnectionModal, setShowConnectionModal] = useState(false)
   const [showLanding, setShowLanding] = useState(true)
   const [hasTextLoaded, setHasTextLoaded] = useState(false)
+  const [mode, setMode] = useState< "connect" | "create">("connect")
+
 
   // Document state
   const [currentDocument, setCurrentDocument] = useState<TextDocument | null>(null)
@@ -91,6 +93,7 @@ export default function HomePage() {
     setHasTextLoaded(true)
     setShowConnectionModal(false)
     setShowLanding(false)
+    setMode("connect")
   }
 
   // Handle create new document
@@ -120,6 +123,7 @@ export default function HomePage() {
     setHasTextLoaded(true)
     setShowConnectionModal(false)
     setShowLanding(false)
+    setMode("create")
   }
 
   // Handle save new version
@@ -338,92 +342,58 @@ export default function HomePage() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background flex">
       {/* Landing Page */}
       {showLanding && !hasTextLoaded && (
-        <div className="container mx-auto px-4 py-16 max-w-5xl">
-          <div className="text-center mb-16">
+        <div className="container mx-auto my-auto px-4 py-16 max-w-5xl">
+          <div className="text-center mb-8">
             <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary/10 mb-6">
               <Sparkles className="w-8 h-8 text-primary" />
             </div>
             <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">
-              Hello! How can I help you today?
+              Work smarter with your requirements
             </h1>
             <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-              I can help you improve requirements, align them with your system, fetch similar examples, and query best practices from your knowledge base.
+Improve, validate and explore requirements using your existing system and knowledge base.
             </p>
           </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mb-12">
-            {/* Capability Cards */}
-            <div className="p-6 rounded-xl border border-border bg-card">
-              <div className="w-10 h-10 rounded-lg bg-orange-500/10 flex items-center justify-center mb-3">
-                <Lightbulb className="w-5 h-5 text-orange-500" />
-              </div>
-              <h3 className="font-semibold text-foreground mb-2">Improve Requirements</h3>
-              <p className="text-sm text-muted-foreground">
-                Enhance with specific metrics and clearer technical language.
-              </p>
-            </div>
+          <div className="flex justify-center mx-auto">
+                          <p className="text-lg mb-6">
+              To get started, choose how you'd like to begin:
+            </p>
 
-            <div className="p-6 rounded-xl border border-border bg-card">
-              <div className="w-10 h-10 rounded-lg bg-blue-500/10 flex items-center justify-center mb-3">
-                <GitBranch className="w-5 h-5 text-blue-500" />
-              </div>
-              <h3 className="font-semibold text-foreground mb-2">Align Requirements</h3>
-              <p className="text-sm text-muted-foreground">
-                Check consistency with related requirements in your system.
-              </p>
-            </div>
-
-            <div className="p-6 rounded-xl border border-border bg-card">
-              <div className="w-10 h-10 rounded-lg bg-purple-500/10 flex items-center justify-center mb-3">
-                <Search className="w-5 h-5 text-purple-500" />
-              </div>
-              <h3 className="font-semibold text-foreground mb-2">Fetch Similar</h3>
-              <p className="text-sm text-muted-foreground">
-                Find similar requirements from your database.
-              </p>
-            </div>
-
-            <div className="p-6 rounded-xl border border-border bg-card">
-              <div className="w-10 h-10 rounded-lg bg-green-500/10 flex items-center justify-center mb-3">
-                <MessageSquare className="w-5 h-5 text-green-500" />
-              </div>
-              <h3 className="font-semibold text-foreground mb-2">Ask Wiki</h3>
-              <p className="text-sm text-muted-foreground">
-                Query best practices from CarWeaver Wiki.
-              </p>
-            </div>
-          </div>
+</div>
 
           <div className="flex justify-center gap-4">
             {/* Primary Button - Fetch Existing */}
             <button
               onClick={() => {
+                setMode("connect")
                 setShowLanding(false)
                 setShowConnectionModal(true)
               }}
               className="inline-flex items-center gap-2 px-6 py-3 bg-orange-500 text-white font-semibold rounded-lg hover:bg-orange-600 transition-colors shadow-md hover:shadow-lg"
             >
               <Hash className="w-5 h-5" />
-              Fetch Existing Text
+              Fetch existing
             </button>
 
             {/* Outlined Button - Create from Scratch */}
             <button
               onClick={() => {
+                setMode("create")
                 setShowLanding(false)
                 setShowConnectionModal(true)
               }}
-              className="inline-flex items-center gap-2 px-6 py-3 border-2 border-border text-foreground font-semibold rounded-lg hover:border-orange-500/50 hover:bg-accent transition-colors"
+              className="inline-flex items-center gap-2 px-6 py-3 border-2 border-border text-foreground font-semibold rounded-lg hover:border-orange-500 transition-colors"
             >
               <FileText className="w-5 h-5" />
               Create from Scratch
             </button>
           </div>
 
-          <div className="text-center">
+          <div className="text-center mt-8">
             <p className="text-sm text-muted-foreground">
               No setup required • Start improving immediately
             </p>
@@ -439,6 +409,7 @@ export default function HomePage() {
 
           {/* Modal */}
           <ConnectionModal
+            mode={mode}
             onConnect={handleConnect}
             onCreateNew={handleCreateNew}
             onClose={() => {

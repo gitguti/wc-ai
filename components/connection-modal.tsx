@@ -4,13 +4,13 @@ import { useState } from "react"
 import { Hash, FileText, X } from "lucide-react"
 
 interface ConnectionModalProps {
+  mode?: "connect" | "create"
   onConnect: (hash: string, hierarchyContext?: string) => void
   onCreateNew: (type: string, title: string, description: string, hierarchyHandler?: string) => void
   onClose?: () => void
 }
 
-export function ConnectionModal({ onConnect, onCreateNew, onClose }: ConnectionModalProps) {
-  const [mode, setMode] = useState<"select" | "connect" | "create">("select")
+export function ConnectionModal({ mode, onConnect, onCreateNew, onClose }: ConnectionModalProps) {
   const [hash, setHash] = useState("")
   const [hierarchyContext, setHierarchyContext] = useState("")
   const [textType, setTextType] = useState("requirement")
@@ -42,66 +42,19 @@ export function ConnectionModal({ onConnect, onCreateNew, onClose }: ConnectionM
           </button>
         )}
 
-        {mode === "select" && (
-          <div className="space-y-6">
-            <div>
-              <h2 className="text-2xl font-bold text-foreground mb-2">Hello! How can I help you today?</h2>
-              <p className="text-muted-foreground">
-                Start with an existing text or create one from scratch to begin improving your technical content.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* Connect Option */}
-              <button
-                onClick={() => setMode("connect")}
-                className="group p-6 border-2 border-border rounded-xl hover:border-orange-500/50 hover:bg-accent/30 transition-all text-left"
-              >
-                <div className="w-12 h-12 rounded-xl bg-orange-500/10 flex items-center justify-center mb-4 group-hover:bg-orange-500/20 transition-colors">
-                  <Hash className="w-6 h-6 text-orange-500" />
-                </div>
-                <h3 className="text-lg font-semibold text-foreground mb-2">Connect by Hash</h3>
-                <p className="text-sm text-muted-foreground">
-                  Fetch an existing text from your Product Structure using its hash identifier.
-                </p>
-              </button>
-
-              {/* Create New Option */}
-              <button
-                onClick={() => setMode("create")}
-                className="group p-6 border-2 border-border rounded-xl hover:border-orange-500/50 hover:bg-accent/30 transition-all text-left"
-              >
-                <div className="w-12 h-12 rounded-xl bg-orange-500/10 flex items-center justify-center mb-4 group-hover:bg-orange-500/20 transition-colors">
-                  <FileText className="w-6 h-6 text-orange-500" />
-                </div>
-                <h3 className="text-lg font-semibold text-foreground mb-2">Create New</h3>
-                <p className="text-sm text-muted-foreground">
-                  Start from scratch with a new technical document or requirement.
-                </p>
-              </button>
-            </div>
-          </div>
-        )}
-
         {mode === "connect" && (
           <div className="space-y-6">
             <div>
-              <button
-                onClick={() => setMode("select")}
-                className="text-sm text-muted-foreground hover:text-foreground mb-4"
-              >
-                ← Back
-              </button>
-              <h2 className="text-2xl font-bold text-foreground mb-2">Connect by Hash</h2>
+              <h2 className="text-2xl font-bold text-foreground mb-2">Fetch requirement</h2>
               <p className="text-muted-foreground">
-                Enter the hash identifier to fetch your existing text.
+                Provide a Requirement Handler or URL (ex: <code>0x32ABC123</code>)
               </p>
             </div>
 
             <div className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-foreground mb-2">
-                  Hash Identifier *
+                  Requirement Handler 
                 </label>
                 <input
                   type="text"
@@ -114,7 +67,7 @@ export function ConnectionModal({ onConnect, onCreateNew, onClose }: ConnectionM
 
               <div>
                 <label className="block text-sm font-medium text-foreground mb-2">
-                  Hierarchy Context (Optional)
+                  Select PSI Context (Optional)
                 </label>
                 <select
                   value={hierarchyContext}
@@ -142,12 +95,6 @@ export function ConnectionModal({ onConnect, onCreateNew, onClose }: ConnectionM
         {mode === "create" && (
           <div className="space-y-6">
             <div>
-              <button
-                onClick={() => setMode("select")}
-                className="text-sm text-muted-foreground hover:text-foreground mb-4"
-              >
-                ← Back
-              </button>
               <h2 className="text-2xl font-bold text-foreground mb-2">Create New Text</h2>
               <p className="text-muted-foreground">
                 Start with a new technical document.
