@@ -16,6 +16,7 @@ interface Metadata {
   lastModified: string
   type: string
   hash?: string
+  title?: string
 }
 
 interface HierarchyContext {
@@ -110,22 +111,34 @@ export function ArtifactSidebar({
         </button>
       </div>
 
-      {/* Content Header */}
-      <div className="flex items-center justify-between p-4 border-b border-border">
-        <div className="flex items-center gap-3 flex-1">
+      {/* Metadata Header Section - Title, Handle, Context, Version Dropdown */}
+      <div className="p-4 border-b border-border">
+                {/* Type Badge */}
+        <div className="inline-block px-3 py-1 bg-blue-100 text-blue-900 text-xs font-semibold uppercase tracking-wider rounded-lg mb-2">
+          {metadata.type}
+        </div>
 
-          {/* Version Dropdown */}
-          <div className="relative">
+        {/* Header with Title and Version Dropdown in corners */}
+        <div className="flex items-start justify-between gap-4 mb-2">
+          {/* Title */}
+          {metadata.title && (
+            <h2 className="text-lg font-bold text-foreground flex-1 leading-tight">
+              {metadata.title}
+            </h2>
+          )}
+          
+          {/* Version Dropdown - Top Right */}
+          <div className="relative shrink-0">
             <button
               onClick={() => setShowVersions(!showVersions)}
               className="flex items-center gap-2 px-3 py-1.5 bg-muted rounded-lg hover:bg-muted/80 transition-colors text-sm font-medium"
             >
-              Version {currentVersion}
+              v{currentVersion}
               <ChevronDown className="w-4 h-4" />
             </button>
 
             {showVersions && (
-              <div className="absolute top-full left-0 mt-2 w-80 bg-background border border-border rounded-xl shadow-2xl overflow-hidden z-50">
+              <div className="absolute top-full right-0 mt-2 w-80 bg-background border border-border rounded-xl shadow-2xl overflow-hidden z-50">
                 <div className="p-3 border-b border-border">
                   <div className="relative">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -157,20 +170,29 @@ export function ArtifactSidebar({
           </div>
         </div>
 
-        {/* Save Button */}
-        <button
-          onClick={isEditing ? handleSave : () => setIsEditing(true)}
-          className="flex items-center gap-2 px-4 py-2 bg-orange-500 text-white rounded-lg hover:bg-orange-600 transition-colors text-sm font-medium"
-        >
-          {isEditing ? (
-            <>
-              <Save className="w-4 h-4" />
-              Save
-            </>
-          ) : (
-            "Edit"
-          )}
-        </button>
+        {/* Handle/Hash if available */}
+        {metadata.hash && (
+          <div className="mb-3">
+            <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5">
+              Handle
+            </div>
+            <div className="font-mono text-sm rounded text-muted-foreground break-all">
+              {metadata.hash}
+            </div>
+          </div>
+        )}
+
+        {/* Hierarchy Context if available */}
+        {hierarchy && (
+          <div>
+            <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5">
+              PSI Context
+            </div>
+            <div className="text-sm text-foreground">
+              {hierarchy.path}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Tabs */}
@@ -207,7 +229,7 @@ export function ArtifactSidebar({
         </button>
       </div>
 
-      {/* Content */}
+      {/* Content Area - Flex 1 to take remaining space */}
       <div className="flex-1 overflow-y-auto p-6">
         {activeTab === "preview" && (
           <div>
@@ -215,7 +237,7 @@ export function ArtifactSidebar({
               <textarea
                 value={editedContent}
                 onChange={(e) => setEditedContent(e.target.value)}
-                className="w-full h-full min-h-[500px] p-4 bg-muted border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500/50 resize-none text-sm leading-relaxed"
+                className="w-full h-full min-h-[300px] p-4 bg-muted border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500/50 resize-none text-sm leading-relaxed"
               />
             ) : (
               <div className="prose prose-sm max-w-none">
@@ -307,6 +329,25 @@ export function ArtifactSidebar({
           </div>
         )}
       </div>
+
+      {/* Edit/Save Button - Fixed at bottom (only in Preview tab) */}
+      {activeTab === "preview" && (
+        <div className="shrink-0 border-t border-border p-4">
+          <button
+            onClick={isEditing ? handleSave : () => setIsEditing(true)}
+            className="w-full flex items-center justify-center gap-2 px-4 py-2.5 text-orange-500 border-orange-500 border rounded-lg hover:bg-orange-600 transition-colors text-sm font-medium"
+          >
+            {isEditing ? (
+              <>
+                <Save className="w-4 h-4" />
+                Save Changes
+              </>
+            ) : (
+              "Edit Content"
+            )}
+          </button>
+        </div>
+      )}
     </div>
   )
 }

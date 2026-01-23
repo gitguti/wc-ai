@@ -8,6 +8,7 @@ import { ChatMessage, UserMessage } from "@/components/chat-message"
 import { ChatInput } from "@/components/chat-input"
 import { ConnectionModal } from "@/components/connection-modal"
 import { ArtifactSidebar } from "@/components/artifact-sidebar"
+import { FloatingActions } from "@/components/floating-actions"
 
 type ActionType = "improve" | "align" | "fetch-similar" | "ask-wiki" | null
 
@@ -36,6 +37,7 @@ interface Metadata {
   lastModified: string
   type: string
   hash?: string
+  title?: string
 }
 
 interface TextDocument {
@@ -54,6 +56,8 @@ export default function HomePage() {
   const [hasTextLoaded, setHasTextLoaded] = useState(false)
   const [mode, setMode] = useState< "connect" | "create">("connect")
 
+  // UI Configuration - Choose which quick action option to display
+  const [quickActionStyle, setQuickActionStyle] = useState<"input-buttons" | "fab-menu" | "command-bar">("input-buttons") // Opción 5 por defecto
 
   // Document state
   const [currentDocument, setCurrentDocument] = useState<TextDocument | null>(null)
@@ -76,7 +80,8 @@ export default function HomePage() {
         createdDate: "2024-01-15",
         lastModified: "2024-01-20",
         type: "requirement",
-        hash: hash
+        hash: hash,
+        title: "System Scalability"
       },
       hierarchy: hierarchyContext ? {
         path: hierarchyContext.replace(/-/g, " > "),
@@ -106,7 +111,8 @@ export default function HomePage() {
         creator: "John Doe",
         createdDate: new Date().toISOString().split('T')[0],
         lastModified: new Date().toISOString().split('T')[0],
-        type: type
+        type: type,
+        title: title
       },
       hierarchy: hierarchyHandler ? {
         path: hierarchyHandler.replace(/-/g, " > ").replace(/\//g, " > "),
@@ -351,6 +357,17 @@ export default function HomePage() {
     }
   }
 
+  // New handler for quick actions from input or FAB
+  const handleQuickActionClick = (actionId: string) => {
+    const actionMap: Record<string, ActionType> = {
+      improve: "improve",
+      align: "align",
+      "fetch-similar": "fetch-similar",
+      "ask-wiki": "ask-wiki",
+    }
+    handleActionClick(actionMap[actionId] as ActionType)
+  }
+
   const simulateAIResponse = (actionType: ActionType = activeAction) => {
     setIsProcessing(true)
 
@@ -395,6 +412,8 @@ export default function HomePage() {
           switch (actionType) {
             case "improve":
               resultMessage = generateImproveResponse()
+              // AUTO-SYNC: Automatically create a new version when improve is executed
+              handleAutoSaveImprovement(resultMessage.content)
               break
             case "align":
               resultMessage = generateAlignResponse()
@@ -414,6 +433,30 @@ export default function HomePage() {
         }, 1000)
       }, 2000)
     }, 500)
+  }
+
+  // Auto-save improvement to versions (only for "improve" action)
+  const handleAutoSaveImprovement = (improvedContent: string) => {
+    const newVersionNumber = versions.length + 1
+    const newVersion: Version = {
+      id: `v${newVersionNumber}`,
+      number: newVersionNumber,
+      timestamp: "Just now",
+      content: improvedContent
+    }
+    setVersions((prev) => [...prev, newVersion])
+    setCurrentVersion(newVersionNumber)
+
+    if (currentDocument) {
+      setCurrentDocument({
+        ...currentDocument,
+        content: improvedContent,
+        metadata: {
+          ...currentDocument.metadata,
+          lastModified: new Date().toISOString().split('T')[0]
+        }
+      })
+    }
   }
 
   const handleSendMessage = (content: string) => {
@@ -585,6 +628,21 @@ export default function HomePage() {
             <header className="shrink-0 border-b border-border/50 bg-background/95 backdrop-blur-sm">
               <div className="flex items-center justify-between px-4 py-3">
                 <div className="flex items-center gap-2.5">
+                  {/* Quick Action Style Selector - For Testing */}
+                  {hasTextLoaded && messages.length > 0 && (
+                    <div className="flex items-center gap-2 text-xs">
+                      <span className="text-muted-foreground">Quick Actions:</span>
+                      <select
+                        value={quickActionStyle}
+                        onChange={(e) => setQuickActionStyle(e.target.value as any)}
+                        className="px-2 py-1 rounded bg-muted border border-border/50 text-foreground text-xs hover:border-border cursor-pointer"
+                      >
+                        <option value="input-buttons">📍 Input Buttons (Opción 5)</option>
+                        <option value="fab-menu">⭐ FAB Menu (Opción 3)</option>
+                        <option value="command-bar">⚡ Command Bar (Opción 4)</option>
+                      </select>
+                    </div>
+                  )}
                 </div>
                 <div className="flex items-center gap-3">
                   {hasTextLoaded && (
@@ -619,17 +677,20 @@ export default function HomePage() {
 
                 {hasTextLoaded && (
                   <div className="w-full max-w-4xl mx-auto px-4 py-8">
-                    {/* Greeting */}
-                    <div className="mb-8">
-                      <h1 className="text-2xl font-bold text-foreground mb-2">
-                        You might find these prompts useful
-                      </h1>
-                      <p className="text-sm text-muted-foreground">
-                        Select a prompt to get started, or type your own message below.
-                      </p>
-                    </div>
+                    {/* Greeting - Only show when no messages */}
+                    {messages.length === 0 && (
+                      <div className="mb-8">
+                        <h1 className="text-2xl font-bold text-foreground mb-2">
+                          You might find these prompts useful
+                        </h1>
+                        <p className="text-sm text-muted-foreground">
+                          Select a prompt to get started, or type your own message below.
+                        </p>
+                      </div>
+                    )}
 
-                    {/* Action Prompt Cards */}
+                    {/* Action Prompt Cards - Only show when no messages */}
+                    {messages.length === 0 && (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-8">
                       <ActionCard
                         icon={Lightbulb}
@@ -664,6 +725,7 @@ export default function HomePage() {
                         iconColor="green"
                       />
                     </div>
+                    )}
 
                     {/* Messages */}
                     {messages.length > 0 && (
@@ -696,6 +758,7 @@ export default function HomePage() {
                   <div className="w-full max-w-4xl mx-auto px-4">
                     <ChatInput
                       onSend={handleSendMessage}
+                      onActionClick={handleQuickActionClick}
                       placeholder="Ask or search for anything..."
                       disabled={isProcessing}
                     />
@@ -704,6 +767,11 @@ export default function HomePage() {
               )}
             </div>
           </div>
+
+          {/* OPCIÓN 3: Floating Action Button Menu - Uncomment to use */}
+          {hasTextLoaded && messages.length > 0 && quickActionStyle === "fab-menu" && (
+            <FloatingActions onActionClick={handleQuickActionClick} disabled={isProcessing} />
+          )}
         </>
       )}
     </div>

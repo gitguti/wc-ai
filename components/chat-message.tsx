@@ -506,15 +506,15 @@ export function ChatMessage({
 
 export function UserMessage({ content }: { content: string }) {
   return (
-    <div className="flex items-start gap-3 py-4">
+    <div className="flex items-end justify-end gap-3 py-4">
+      <div className="flex flex-col items-end pt-1">
+        <p className="text-xs font-medium text-foreground mb-2">You</p>
+        <div className="bg-blue-500 rounded-xl rounded-br-sm px-4 py-3 inline-block max-w-[90%]">
+          <p className="text-sm text-primary-foreground">{content}</p>
+        </div>
+      </div>
       <div className="flex-shrink-0 w-8 h-8 rounded-full bg-foreground text-background flex items-center justify-center text-xs font-semibold">
         J
-      </div>
-      <div className="flex-1 pt-1">
-        <p className="text-xs font-medium text-foreground mb-2">John</p>
-        <div className="bg-muted rounded-xl rounded-tl-sm px-4 py-3 inline-block max-w-[90%]">
-          <p className="text-sm">{content}</p>
-        </div>
       </div>
     </div>
   )
