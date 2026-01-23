@@ -3,7 +3,7 @@
 import { cn } from "@/lib/utils"
 import type { LucideIcon } from "lucide-react"
 
-type IconColor = "orange" | "blue" | "purple"
+type IconColor = "orange" | "blue" | "purple" | "green"
 
 interface ActionCardProps {
   icon: LucideIcon
@@ -18,6 +18,7 @@ const iconColorStyles: Record<IconColor, string> = {
   orange: "bg-primary/15 text-primary",
   blue: "bg-secondary/15 text-secondary",
   purple: "bg-purple-500/15 text-purple-600 dark:text-purple-400",
+  green: "bg-green-500/15 text-green-600 dark:text-green-400",
 }
 
 export function ActionCard({ 

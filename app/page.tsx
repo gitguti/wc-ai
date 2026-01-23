@@ -1,13 +1,15 @@
 "use client"
 
 import { useState } from "react"
-import { Download, Pencil, Search, Sparkles } from "lucide-react"
+import { BookOpen, GitBranch, Lightbulb, MessageSquare, Sparkles, RefreshCw, Search } from "lucide-react"
 import { ThemeToggle } from "@/components/theme-toggle"
 import { ActionCard } from "@/components/action-card"
 import { ChatMessage, UserMessage } from "@/components/chat-message"
 import { ChatInput } from "@/components/chat-input"
+import { ConnectionModal } from "@/components/connection-modal"
+import { ArtifactSidebar } from "@/components/artifact-sidebar"
 
-type ActionType = "fetch" | "write" | "review" | null
+type ActionType = "improve" | "align" | "fetch-similar" | "ask-wiki" | null
 
 interface Message {
   id: string
@@ -19,23 +21,169 @@ interface Message {
   isComplete?: boolean
 }
 
+interface Version {
+  id: string
+  number: number
+  timestamp: string
+  content: string
+}
+
+interface Metadata {
+  creator: string
+  createdDate: string
+  lastModified: string
+  type: string
+  hash?: string
+}
+
+interface TextDocument {
+  content: string
+  metadata: Metadata
+  hierarchy?: {
+    path: string
+    level: string
+  }
+}
+
 export default function HomePage() {
+  // Connection state
+  const [showConnectionModal, setShowConnectionModal] = useState(true)
+  const [hasTextLoaded, setHasTextLoaded] = useState(false)
+
+  // Document state
+  const [currentDocument, setCurrentDocument] = useState<TextDocument | null>(null)
+  const [versions, setVersions] = useState<Version[]>([])
+  const [currentVersion, setCurrentVersion] = useState(1)
+
+  // UI state
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false)
   const [activeAction, setActiveAction] = useState<ActionType>(null)
   const [messages, setMessages] = useState<Message[]>([])
   const [isProcessing, setIsProcessing] = useState(false)
-  const [hasStartedConversation, setHasStartedConversation] = useState(false)
+
+  // Handle connection by hash
+  const handleConnect = (hash: string, hierarchyContext?: string) => {
+    // Simulate fetching document
+    const mockDocument: TextDocument = {
+      content: "The system scales horizontally with minimal latency. Quick auto-scaling ensures efficient resource usage. Database replicas handle high query loads with automatic failover. Load balancing maintains session affinity across the cluster.",
+      metadata: {
+        creator: "John Doe",
+        createdDate: "2024-01-15",
+        lastModified: "2024-01-20",
+        type: "requirement",
+        hash: hash
+      },
+      hierarchy: hierarchyContext ? {
+        path: hierarchyContext.replace(/-/g, " > "),
+        level: "Module"
+      } : undefined
+    }
+
+    setCurrentDocument(mockDocument)
+    setVersions([{
+      id: "v1",
+      number: 1,
+      timestamp: "2 hours ago",
+      content: mockDocument.content
+    }])
+    setCurrentVersion(1)
+    setHasTextLoaded(true)
+    setShowConnectionModal(false)
+  }
+
+  // Handle create new document
+  const handleCreateNew = (type: string, title: string, description: string) => {
+    const mockDocument: TextDocument = {
+      content: description,
+      metadata: {
+        creator: "John Doe",
+        createdDate: new Date().toISOString().split('T')[0],
+        lastModified: new Date().toISOString().split('T')[0],
+        type: type
+      }
+    }
+
+    setCurrentDocument(mockDocument)
+    setVersions([{
+      id: "v1",
+      number: 1,
+      timestamp: "Just now",
+      content: description
+    }])
+    setCurrentVersion(1)
+    setHasTextLoaded(true)
+    setShowConnectionModal(false)
+  }
+
+  // Handle save new version
+  const handleSave = (content: string) => {
+    const newVersionNumber = versions.length + 1
+    const newVersion: Version = {
+      id: `v${newVersionNumber}`,
+      number: newVersionNumber,
+      timestamp: "Just now",
+      content: content
+    }
+    setVersions([...versions, newVersion])
+    setCurrentVersion(newVersionNumber)
+
+    if (currentDocument) {
+      setCurrentDocument({
+        ...currentDocument,
+        content: content,
+        metadata: {
+          ...currentDocument.metadata,
+          lastModified: new Date().toISOString().split('T')[0]
+        }
+      })
+    }
+  }
+
+  // Handle version change
+  const handleVersionChange = (versionNumber: number) => {
+    const version = versions.find(v => v.number === versionNumber)
+    if (version && currentDocument) {
+      setCurrentDocument({
+        ...currentDocument,
+        content: version.content
+      })
+      setCurrentVersion(versionNumber)
+    }
+  }
+
+  // Handle content change
+  const handleContentChange = (content: string) => {
+    if (currentDocument) {
+      setCurrentDocument({
+        ...currentDocument,
+        content: content
+      })
+    }
+  }
+
+  // Handle new session
+  const handleNewSession = () => {
+    setShowConnectionModal(true)
+    setHasTextLoaded(false)
+    setCurrentDocument(null)
+    setVersions([])
+    setCurrentVersion(1)
+    setMessages([])
+    setActiveAction(null)
+    setIsProcessing(false)
+  }
 
   const handleActionClick = (action: ActionType) => {
     setActiveAction(action)
-    setHasStartedConversation(true)
-    
+
     // Create initial message based on action
     const actionMessages: Record<NonNullable<ActionType>, string> = {
-      fetch: "I need to fetch requirements from a technical document.",
-      write: "Help me write a professional description.",
-      review: "Please review my text for grammar and technical accuracy.",
+      improve: "Improve this requirement with more specific metrics and clearer language.",
+      align: "Align this text with relevant requirements in the system.",
+      "fetch-similar": "Fetch similar requirements from the database.",
+      "ask-wiki": "Ask CarWeaver Wiki about best practices for this type of requirement.",
     }
-    
+
     if (action) {
       const userMessage: Message = {
         id: Date.now().toString(),
@@ -118,8 +266,6 @@ export default function HomePage() {
   }
 
   const handleSendMessage = (content: string) => {
-    setHasStartedConversation(true)
-
     const userMessage: Message = {
       id: Date.now().toString(),
       role: "user",
@@ -185,6 +331,30 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen bg-background">
+      {/* Connection Modal */}
+      {showConnectionModal && (
+        <ConnectionModal
+          onConnect={handleConnect}
+          onCreateNew={handleCreateNew}
+        />
+      )}
+
+      {/* Artifact Sidebar */}
+      {hasTextLoaded && currentDocument && (
+        <ArtifactSidebar
+          content={currentDocument.content}
+          metadata={currentDocument.metadata}
+          hierarchy={currentDocument.hierarchy}
+          versions={versions}
+          currentVersion={currentVersion}
+          isCollapsed={isSidebarCollapsed}
+          onToggleCollapse={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
+          onSave={handleSave}
+          onVersionChange={handleVersionChange}
+          onContentChange={handleContentChange}
+        />
+      )}
+
       {/* Header */}
       <header className="sticky top-0 z-50 border-b border-border/50 bg-background/95 backdrop-blur-sm">
         <div className="container mx-auto flex items-center justify-between px-4 py-3">
@@ -194,7 +364,16 @@ export default function HomePage() {
             </div>
             <span className="font-semibold text-lg">WriteFlow AI</span>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-3">
+            {hasTextLoaded && (
+              <button
+                onClick={handleNewSession}
+                className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-accent rounded-lg transition-colors"
+              >
+                <RefreshCw className="w-4 h-4" />
+                New Session
+              </button>
+            )}
             <ThemeToggle />
             <div className="h-8 w-8 rounded-full bg-foreground text-background flex items-center justify-center text-xs font-semibold">
               J
@@ -204,79 +383,85 @@ export default function HomePage() {
       </header>
 
       {/* Main Content */}
-      <main className="container mx-auto px-4 py-8 max-w-4xl">
-        {/* Initial State: Greeting + Action Cards */}
-        {!hasStartedConversation && (
+      <main
+        className={`container mx-auto px-4 py-8 transition-all duration-300 ${
+          hasTextLoaded && !isSidebarCollapsed ? "mr-[480px]" : ""
+        } max-w-4xl`}
+      >
+        {hasTextLoaded && (
           <>
             {/* Greeting */}
-            <div className="mb-10">
-              <h1 className="text-3xl font-bold text-foreground mb-2">
-                Hello John,
+            <div className="mb-8">
+              <h1 className="text-2xl font-bold text-foreground mb-2">
+                You might find these prompts useful
               </h1>
-              <p className="text-lg text-muted-foreground">
-                How can I help you today?
+              <p className="text-sm text-muted-foreground">
+                Select a prompt to get started, or type your own message below.
               </p>
             </div>
 
-            {/* Action Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-10">
+            {/* Action Prompt Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-8">
               <ActionCard
-                icon={Download}
-                title="Fetch Requirement"
-                description="Extract key requirements from your technical documentation."
-                onClick={() => handleActionClick("fetch")}
-                isActive={activeAction === "fetch"}
-                iconColor="blue"
-              />
-              <ActionCard
-                icon={Pencil}
-                title="Write Description"
-                description="Generate clear, professional descriptions for your projects."
-                onClick={() => handleActionClick("write")}
-                isActive={activeAction === "write"}
+                icon={Lightbulb}
+                title="Improve Requirement"
+                description="Enhance with specific metrics and clearer language."
+                onClick={() => handleActionClick("improve")}
+                isActive={activeAction === "improve"}
                 iconColor="orange"
               />
               <ActionCard
+                icon={GitBranch}
+                title="Align with Relevant Requirements"
+                description="Check consistency with related requirements."
+                onClick={() => handleActionClick("align")}
+                isActive={activeAction === "align"}
+                iconColor="blue"
+              />
+              <ActionCard
                 icon={Search}
-                title="Review Text"
-                description="Check grammar, spelling and technical accuracy."
-                onClick={() => handleActionClick("review")}
-                isActive={activeAction === "review"}
+                title="Fetch Similar Requirements"
+                description="Find similar requirements in the database."
+                onClick={() => handleActionClick("fetch-similar")}
+                isActive={activeAction === "fetch-similar"}
                 iconColor="purple"
+              />
+              <ActionCard
+                icon={MessageSquare}
+                title="Ask CarWeaver Wiki"
+                description="Query best practices from the wiki."
+                onClick={() => handleActionClick("ask-wiki")}
+                isActive={activeAction === "ask-wiki"}
+                iconColor="green"
               />
             </div>
 
-            {/* Chat Input - Below action cards in initial state */}
-            <ChatInput
-              onSend={handleSendMessage}
-              placeholder="Ask or search for anything..."
-              disabled={isProcessing}
-            />
-          </>
-        )}
+            {/* Messages */}
+            {messages.length > 0 && (
+              <div className="space-y-1 mb-28">
+                {messages.map((message) =>
+                  message.role === "user" ? (
+                    <UserMessage key={message.id} content={message.content} />
+                  ) : (
+                    <ChatMessage
+                      key={message.id}
+                      type={message.type || "conversation"}
+                      content={message.content}
+                      corrections={message.corrections}
+                      sources={message.sources}
+                      isComplete={message.isComplete}
+                    />
+                  )
+                )}
+              </div>
+            )}
 
-        {/* Conversation State: Messages */}
-        {hasStartedConversation && (
-          <>
-            <div className="space-y-1 mb-28">
-              {messages.map((message) =>
-                message.role === "user" ? (
-                  <UserMessage key={message.id} content={message.content} />
-                ) : (
-                  <ChatMessage
-                    key={message.id}
-                    type={message.type || "conversation"}
-                    content={message.content}
-                    corrections={message.corrections}
-                    sources={message.sources}
-                    isComplete={message.isComplete}
-                  />
-                )
-              )}
-            </div>
-
-            {/* Chat Input - Fixed at bottom during conversation */}
-            <div className="fixed bottom-0 left-0 right-0 bg-background/95 backdrop-blur-sm border-t border-border/50 py-4">
+            {/* Chat Input - Fixed at bottom */}
+            <div
+              className={`fixed bottom-0 left-0 bg-background/95 backdrop-blur-sm border-t border-border/50 py-4 transition-all duration-300 ${
+                hasTextLoaded && !isSidebarCollapsed ? "right-[480px]" : "right-0"
+              }`}
+            >
               <div className="container mx-auto px-4 max-w-4xl">
                 <ChatInput
                   onSend={handleSendMessage}
